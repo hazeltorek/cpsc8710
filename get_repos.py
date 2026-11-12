@@ -12,9 +12,9 @@ url = "https://api.github.com/search/repositories?q=stars:>1000+language:Java+is
 r = requests.get(url, auth = ("token", token))
 
 # loop thru to check lang and how many commits are co-authored by AI tools
-ai_authors = ["claude", "cursoragent", "Copilot"]
+ai_authors = ["Claude", "Cursor", "Copilot"]
 repo_urls = []
-for result in r.json()["items"][:1]:
+for result in r.json()["items"]:
     # check whether the right language combination is present
     languages = requests.get(result["languages_url"], auth = ("token", token))
     if not("C" in (langs := languages.json().keys()) or "C++" in langs):
@@ -22,15 +22,14 @@ for result in r.json()["items"][:1]:
         continue
 
     # check whether Claude, Cursor, Copilot are in the top 100 contributors to the repo
-    # TODO: should this be over all time or last year?
-    
+    for a in ai_authors:
+        # search through commits for co-authored tag
+        url = f'https://api.github.com/search/commits?q=repo:{result["full_name"]}+"Co-authored-by:+{a}"&per_page=100'
+        ai_commits = requests.get(url, auth = ("token", token)).json()
 
-    # contributors = requests.get(f"{result["contributors_url"]}?per_page=100", auth = ("token", token))
-    # print([a in [c["login"] for c in contributors.json()] for a in ai_authors])
-
-    # if any(a in [c["login"] for c in contributors.json()] for a in ai_authors):
-    #     print(f"{result["full_name"]} has ai commits")
-    #     repo_urls.append(result["html_url"])
+        if "total_count" in ai_commits and ai_commits["total_count"] > 0:
+            repo_urls.append(result["html_url"])
+            break
 
 print("\nREPOS")
 print(repo_urls)
