@@ -23,7 +23,10 @@ for repo in repo_urls:
     # get full list and dump commit log into log file
     if not os.path.isdir("commits"): os.makedirs("commits", exist_ok = True)
     with open(f"commits/{name}", "w") as f:
-        commits = subprocess.run(["git", "log", f"-{count}", "--date=iso", "--name-only"], cwd=f"./{name}.git", stdout = f)
+        commits = subprocess.run(
+            ["git", "log", f"-{count}", "--date=iso", "--name-only", "--no-merges", "--pretty=format:'%h%x1f%ad%x1f%s%x1f%b%x1e'"], 
+            cwd=f"./{name}.git", stdout = f
+        )
 
     # delete the git repo
     shutil.rmtree(f"./{name}.git", ignore_errors = True)
