@@ -1,0 +1,2242 @@
+repo,hash,mplc,ai,subject,body
+kylin,f829ff95e1,False,False,KYLIN-6124 validate pushdown classes without system-level config,"Project-level pushdown runner and converter classes were checked against
+values taken from the system-level configuration. Check the class itself
+instead: it must implement IPushDownRunner / IPushDownConverter. The class
+is loaded without being initialized.
+
+Add UT for the class check: valid classes for all three keys, blank
+values, missing classes, the interfaces themselves, runner and converter
+mix-ups, and the pushdown project config endpoint. Pushdown JDBC
+validation still follows kylin.source.jdbc.white-list.enabled.
+"
+kylin,f8943c59c0,False,False,KYLIN-6127 close replaced JDBC pushdown pools,
+kylin,4a6dbe1716,False,False,KYLIN-6126 bound SQL expression parser depth,
+kylin,4abaee62b2,False,False,KYLIN-6125 enforce internal table read authorization,
+kylin,4af32c5b2b,False,False,KYLIN-6124 validate query pushdown JDBC config,
+kylin,28c8d98e79,False,False,KYLIN-6123 enforce profiling project authorization,
+kylin,ee8612ec06,False,False,KYLIN-6122 secure sparder event log cleanup,
+kylin,018327cdd0,False,False,KYLIN-6121 secure async query cleanup RPC,
+kylin,7140baa80b,False,False,KYLIN-6120 harden streaming job termination,
+kylin,87753ce44c,False,False,KYLIN-6128 allow job tracking URL reported from job servers (#2358),
+kylin,705dd08bcd,True,False,[KYLIN-6087] Support built-in auto scheduled segment build with model-level config and scheduler,"* feat(model): add built-in auto scheduled segment build with model-level config and scheduler
+
+* feat(model): add built-in auto scheduled segment build with model-level config and scheduler
+
+* fix forbidden check
+
+* refactor(model): use dispatcher for automatic segment builds
+
+* fix(model): address auto segment build review comments
+
+* fix(model): harden auto segment build dispatching
+
+Add a project-level dispatcher switch and evaluate the latest due schedule cycle on each scan. Handle covered, overlapping, blocked, and retryable segment build states by target range."
+kylin,3d4d214398,False,False,update KylinVersion to 5.0.5,
+kylin,8d61af5f27,False,False,[maven-release-plugin] prepare for next development iteration,
+kylin,f6914751ba,False,False,[maven-release-plugin] prepare release kylin-5.0.5,
+kylin,52d1e8abea,False,False,add npm package-lock.json,
+kylin,466e18bcb6,False,False,"minor, fix license header of .asf.yaml",
+kylin,854a2216e0,False,False,KYLIN-6119 require admin or service token on maintenance operations,"Several system maintenance handlers were reachable without an
+authorization check: roll_event_log and diag/progress were public in the
+security chain, while do_cleanup_garbage and metadata/reload only
+required an authenticated caller. Any authenticated low-privilege user
+could therefore trigger heavy rollup, garbage-collection, or metadata
+reload work, or forge diagnostic progress.
+
+Gate the handlers behind the global-admin-or-service-token check already
+used for the other internal RPC endpoints, and have the internal info
+extractor attach the deployment-scoped token so diagnostics keep
+reporting without extra configuration. The unit-of-work simulation
+helper, which writes metadata, is gated as well for consistency.
+"
+kylin,f59f1e74c3,False,False,KYLIN-6118 require service token on streaming internal RPC endpoints,"The streaming progress-report and dataflow RPC handlers (spark, stats,
+segment add/update/delete, and layout update) are public in the security
+chain and relied only on the optimistic jobExecutionId checkToken, which
+is not authentication. Extend the internal service-token gate to these
+handlers and have the streaming sender attach the deployment-scoped
+credential, so streaming jobs keep reporting without configuration.
+"
+kylin,43e1890d57,False,False,KYLIN-6118 require service token on internal job-report RPC endpoints,"The job progress-report RPC handlers (error, stage status, spark, and
+wait/run time) are exposed on the public API port and were listed as
+public in the security chain without any authorization check. Only an
+optimistic job-status check protected them, so a caller that knows a
+running job identifier and start time could forge job progress metadata.
+
+Require a global admin or a valid internal service credential on all four
+handlers, and have the Spark driver progress reporter send the
+deployment-scoped credential, matching the broadcast and cache RPC fixes.
+"
+kylin,88dd503d02,False,False,KYLIN-6117 derive a default broadcast token for zero-config internal RPC,"Fall back to a cluster-wide token derived from the shared metadata location
+when kylin.server.broadcast-token is not set, so multi-node broadcast and the
+internal metadata-backup RPC keep working after an upgrade without extra
+configuration. An explicitly configured token still overrides the default.
+"
+kylin,dbf365d5a3,False,False,KYLIN-6117 require service token and confine backup_dir on metadata backup RPC,"Gate the internal metadata-backup broadcast RPC endpoints behind a global
+admin or a valid broadcast service token, attach the token on the internal
+senders, and reject a caller-supplied backup_dir that is blank, contains a
+path separator, or is '.'/'..' before any HDFS delete or write.
+"
+kylin,cbd8912e14,False,False,KYLIN-6116 restrict memcached cache deserialization to allowed classes,"Route the memcached transcoder and cache adaptor deserialization through
+SerializeUtil's class allowlist so a poisoned memcached item cannot
+smuggle an arbitrary object graph through the serialized-flag path.
+"
+kylin,b3ded9e8ac,False,False,KYLIN-6116 restrict cache deserialization to allowed classes,
+kylin,8cb1bc2b78,False,False,KYLIN-6115 restrict config export and harden encryption key,
+kylin,ee92c88268,False,False,KYLIN-6114 reject parenthesized JDBC URL parameters,
+kylin,f6bb4a288e,True,False,KYLIN-6113 enforce authentication profile at startup,
+kylin,8803f9fdf9,False,False,KYLIN-6112 bound computed column caches,
+kylin,771c13b52c,False,False,KYLIN-6111 harden JDBC source validation,
+kylin,afe87e28c9,False,False,KYLIN-6110 harden metadata dump URL handling,
+kylin,02be60a135,False,False,KYLIN-6109 improve table metadata authorization,
+kylin,82ba881c4d,False,False,KYLIN-6108 improve gluten cache access control,
+kylin,e050345360,False,False,KYLIN-6107 improve broadcast access control,
+kylin,731b11628c,False,False,KYLIN-6106 improve os command line argument validation,
+kylin,f848745a83,False,False,KYLIN-6105 improve OpsService backup file path check,
+kylin,a4fb62a84a,False,False,KYLIN-6104 improve spark job access control,
+kylin,08e89f2bb3,False,False,KYLIN-6103 improve ProjectService permission control,
+kylin,8107cf1e9b,False,True,"KYLIN-6093 Add permission checks to job, DDL, blacklist, metastore cleanup and metadata dump APIs","* KYLIN-6093 Add permission checks to job, DDL, blacklist and metadata dump APIs
+
+Enforce ACL at the service layer instead of relying on controllers:
+- Require global admin for job list/count without a project, Spark DDL
+  execute/dropTable and metadata dump
+- Require project operation permission for batch job status update,
+  discardJobs and destroyJobProcess
+- Require project write permission for SQL blacklist operations
+- Move forwardRequestToTargetNode from BaseController to BasicService, and
+  move remoteUpdateJobStatus / metadata dump logic from JobController into
+  JobInfoService and JobService so the checks cannot be bypassed
+
+Also run maven-help-plugin offline in exportProjectVersions.
+
+Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
+
+* KYLIN-6093 Add permission checks to metastore cleanup APIs
+
+Remove permitAll from /api/metastore/cleanup and /api/metastore/cleanup_storage
+in kylinSecurity.xml, and enforce global/project admin checks in MetaStoreService.
+
+Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
+
+---------
+
+Co-authored-by: Claude Opus 5 (1M context) <noreply@anthropic.com>"
+kylin,bedcc2fa3a,True,True,KYLIN-6092 Add polymorphic type validator for secure JSON deserialization,"* KYLIN-6092 Add polymorphic type validator to restrict classes loadable during JSON deserialization
+
+Event, SegmentRange and BroadcastEventReadyNotifier use
+@JsonTypeInfo(Id.CLASS), which lets an attacker-supplied @class id load
+arbitrary classes (deserialization gadget attack). Set a
+BasicPolymorphicTypeValidator that only allows org.apache.kylin.*
+subtypes on the JsonUtil mappers and on the Spring HTTP converter
+ObjectMapper in AppConfig.
+
+Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>
+
+* KYLIN-6092 Fix flaky UT and ignore test-generated files
+
+- BaseSchedulerTest: stop the scheduler and wait for JobWorker threads to
+  unwind before cleanup, so a lingering worker does not steal driver memory
+  from the next test's baseline (ResourceAcquirer's semaphore is static).
+- KylinConfigBaseTest: compare ext jar paths order-insensitively.
+- .gitignore: exclude UT temp files and generated query result artifacts.
+
+Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
+
+* KYLIN-6092 Replace ad-hoc ObjectMapper instances with JsonUtil
+
+Route JSON reads/writes through JsonUtil so they inherit the shared
+polymorphic type validator instead of using raw ObjectMapper instances.
+
+Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
+
+* KYLIN-6092 Build JsonUtil object mappers via JsonMapper.builder
+
+Replace the static initializer block with builder-based field
+initializers. The active serialization view still has to be applied on
+the built mapper, since MapperBuilder exposes no setter for it.
+
+Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>
+
+---------
+
+Co-authored-by: Claude Fable 5 <noreply@anthropic.com>"
+kylin,b5b94b51ab,False,False,Set up default protection ruleset for default and release branches,
+kylin,2506c261a7,False,False,[maven-release-plugin] prepare for next development iteration,
+kylin,193da6269b,False,False,[maven-release-plugin] prepare release kylin-5.0.4,
+kylin,2647930f52,False,False,KYLIN-6090 Add project permission verification to the job information retrieval API,
+kylin,7923a5ebfb,True,False,[MINOR] Fix UT,
+kylin,5a3cf7e60e,False,False,[MINOR] Fix job handler,
+kylin,33307c72aa,False,False,"Revert ""[MINOR] Update lombok version to 1.18.46 (#2350)"" (#2351)",This reverts commit e0745a8ca516617942c2a53aeb7d56287d851c66.
+kylin,e0745a8ca5,False,False,[MINOR] Update lombok version to 1.18.46 (#2350),
+kylin,f274934caf,False,False,KYLIN-6089 Validate table name in TableService#refreshTable,
+kylin,aa7b695e85,False,False,[MINOR] Update calcite version to 1.30.0-kylin-5.x-r3 (#2346),
+kylin,8a7dee0040,False,False,KYLIN-6086 Fix Incorrect Data Range Display on Job Page,
+kylin,6167a3577d,False,False,KYLIN-6085 Add config to control removal of ORDER BY in SQL subqueries.,
+kylin,5117bff0c7,False,False,KYLIN-6078 [part-2] submit jobs when refresh specify partitions,
+kylin,a5e084ffa1,False,False,KYLIN-6084 Incorrect error message in internal table refresh API,
+kylin,a4d36fc868,False,False,[minor] update KylinVersion.java to 5.0.4,
+kylin,452e2296fa,False,False,KYLIN-6078 [Front] submit jobs when refresh specify partitions,
+kylin,d692f9848f,True,False,KYLIN-6078 submit jobs when refresh specify partitions,
+kylin,f9f315b59e,False,False,[maven-release-plugin] prepare for next development iteration,
+kylin,196016ffa4,False,False,[maven-release-plugin] prepare release kylin-5.0.3,
+kylin,585e1206aa,False,False,"Revert ""[maven-release-plugin] prepare release kylin-5.0.3""","This reverts commit fc72eef61746245a0d35126e3a3a807c0c3f104d.
+"
+kylin,ab4f86e014,False,False,"Revert ""[maven-release-plugin] prepare for next development iteration""","This reverts commit bccc8d755cd425f2d277d3d7dc9e1a973a2d91d7.
+"
+kylin,847482c709,False,False,[MINOR] Fix ut on test resource json (#2339),
+kylin,bccc8d755c,False,False,[maven-release-plugin] prepare for next development iteration,
+kylin,fc72eef617,False,False,[maven-release-plugin] prepare release kylin-5.0.3,
+kylin,1d5bda7b6f,False,False,[MINOR] fix license header of MockClusterManagerTest.java,
+kylin,8b2cb8c71b,False,False,Remove unused code (#2336),
+kylin,63dadc2ada,False,False,[MINOR] fix migrate metadata tool for logical view,
+kylin,22eb8fd5df,False,False,[MINOR] fix API And add host check,
+kylin,b715b530e3,False,False,KYLIN-6076 Add tblproperties validation for InternalTable,
+kylin,b46d258d89,False,False,[MINOR] update release script,"1. support build with gluten in mac
+2. move download-async-profiler.sh in build/release
+3. support packaging spark into the Kylin release package"
+kylin,7fe50b2d58,False,False,[KYLIN-5475] Use javaCC to parse self define DML (#2102),* [KYLIN-5475] Use javaCC to parse self define DML
+kylin,1dbe113358,False,False,[maven-release-plugin] prepare for next development iteration,
+kylin,6a63bd3581,False,False,update pom.xml to release version 5.0.2,"update pom.xml to release version 5.0.2 in all sub-modules
+"
+kylin,6d97343ecb,True,False,kylin 5.0.2 followup fix,"Fix sample script & data
+"
+kylin,59fc800687,False,False,drop empty file src/spark-project/sparder/src/main/scala/org/apache/spark/sql/udf/TruncateImpl.scala,
+kylin,80f8b667b0,False,False,Fixes based on static analysis (#2183),"* fixed package name
+
+* exit early if the loop condition is met
+
+* replaced manual array copy
+
+* removed unused StringBuilder
+
+* fixed malformed string format"
+kylin,006edc22e6,True,False,fix checkstyle,"Minor fix file check
+
+fix (#2327)
+"
+kylin,ebd80ad26c,False,False,Update spark & gluten release version (#2324),
+kylin,a5b294ebb0,True,False,KYLIN-6071 Provide new jdbc service discovery (#2320),Co-authored-by: Yinghao Lin <yhcast0@apache.org>
+kylin,4c5c695ae2,False,False,KYLIN-6073 can not submit incremental refresh job of non-time partitioned table (#2322),"* Treat full refresh as full load processing
+
+Co-authored-by: Zhong.Zhu <82999245+thy950523@users.noreply.github.com>"
+kylin,5ab14df77f,True,False,KYLIN-6072 fix storage v3 use iceberg datasource (#2321),"Co-authored-by: Xuecheng Shan <shanxuecheng@gmail.com>
+Co-authored-by: Xuecheng Shan <xuecheng.shan@kyligence.io>"
+kylin,d82470092e,False,False,KYLIN-6070 Modify the logic of internal table and snapshot usage times (#2319),Co-authored-by: Dazhong Wu <wudazhong1123@163.com>
+kylin,2ee024e38c,True,False,KYLIN-6069 optimize internal table jobs (#2318),"* support refresh internalTable partitions
+
+Co-authored-by: Zhong.Zhu <82999245+thy950523@users.noreply.github.com>"
+kylin,1662fc4189,False,False,KYLIN-6068 Optimizing spring session cleanup to avoid MySQL deadlocks as much as possible,"* Adjust the scheduling time for Spring Session cleanup.
+
+---------
+
+Co-authored-by: xuchen.xia <xuchen.xia@kyligence.io>
+Co-authored-by: Guoliang.Sun <gleonsun@163.com>
+"
+kylin,1cff0dcdd4,False,False,KYLIN-6067 Keep columns order in select star for ModelView,"* change order config from int to string
+
+* fix toLowerCase
+
+---------
+
+Co-authored-by: Pengfei Zhan <dethrive@gmail.com>
+"
+kylin,1a5415c8b5,False,False,KYLIN-6066 Adapt the spark-test script for gluten and opt code structure,"* support cluster for spark-test with enable kerberos
+
+* Add default gluten.jar classpath for sparder driver
+
+* fix get yarn cluster info
+
+---------
+
+Co-authored-by: Yinghao Lin <yhcast0@apache.org>
+"
+kylin,6db399f9fa,False,False,KYLIN-6065 Update JobFilter initialization to use BUILD_JOB_TYPES when jobName is null,"Co-authored-by: Dazhong Wu <dazhong.wu@kyligence.io>
+"
+kylin,aae2973382,False,False,KYLIN-6064 Support HiveTableScanExecTransformer operator for RD,"* Fixed NoClassDefFoundError:HiveTableScanExecTransformer when closing
+the gluten for build
+"
+kylin,d0433ae8cb,True,False,KYLIN-6063 Fix KylinStorageScanExec fallback,
+kylin,b744b9bd20,False,False,KYLIN-6062 delete internal table metadata while deleting project,"Co-authored-by: xuchen.xia <xuchen.xia@kyligence.io>
+"
+kylin,40ddcf8a30,True,False,KYLIN-6061 build enable gluten,"1. Enable Gulten for Async query
+2. Enable Gulten for Build Job
+3. fix build stage execution progress exception
+"
+kylin,201b73a027,True,False,KYLIN-6060 add separate load methods for different storage types of internal tables,
+kylin,f467d1fadd,False,False,KYLIN-6059 fix job suicide operation,"Co-authored-by: xuchen.xia <xuchen.xia@kyligence.io>
+"
+kylin,41be8ee436,True,False,KYLIN-6058 Only non-empty segment calculate ColumnSourceBytes,
+kylin,e9d6ee50ab,True,False,KYLIN-6057 Fix global dict v2 concurrent build version problem,
+kylin,7a4355734d,False,False,KYLIN-6056 fix the preflight request got a 401 Unauthorized error due to the OPTIONS request lacks authentication header,
+kylin,485a720871,True,False,KYLIN-6055 Support for calculating dimension_range_information_map for one level partition under multi partitions,
+kylin,19435d61aa,False,False,KYLIN-6054 Filter hadoop make files in file pruner,
+kylin,0c5ad437e6,True,False,KYLIN-6052 Internal table loading supports jdbc logical view (#2302),"1. Internal table loading supports jdbc logical view
+2. Fix replace logical view
+
+Co-authored-by: Yinghao Lin <yhcast0@apache.org>"
+kylin,552eb42be7,True,False,KYLIN-6051 Historical code cleanup & refactoring (#2301),"Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+Co-authored-by: Yu Gan <yu.gan@kyligence.io>"
+kylin,c5d9939366,False,False,KYLIN-6050 fix use default schema when query internal table directly (#2300),"---------
+
+Co-authored-by: Xuecheng Shan <shanxuecheng@gmail.com>
+Co-authored-by: Xuecheng Shan <xuecheng.shan@kyligence.io>"
+kylin,a7c4bfc336,False,False,KYLIN-6049 Fix metadata migrate tool (#2299),Co-authored-by: Zhiting Guo <35057824+frearb@users.noreply.github.com>
+kylin,0327be455c,False,False,KYLIN-6048 limit command line output size to avoid OOM,"Co-authored-by: Xuchen Xia <xuchen.xia@XuchenXiadeMacBook-Pro.local>
+"
+kylin,ac82fff263,True,False,KYLIN-6047 Support Row operator conversion,
+kylin,68b269d2ed,False,False,KYLIN-6046 fix quoted lower-case table name when pushdown,"Co-authored-by: Xuecheng Shan <xuecheng.shan@kyligence.io>
+"
+kylin,21630ba2bd,True,False,KYLIN-6045 Fix sum decimal precision,"* Replacement for calcite AggregateMergeRule
+"
+kylin,a03fbf8e7e,True,False,KYLIN-6044 Removed ProjectAggregateMergeRule to avoid aggregate index mismatches,
+kylin,8a16f6c02d,False,False,KYLIN-6043 Fix truncate function for decimal scale,
+kylin,f477844343,False,False,KYLIN-6042 Fix the discard_table_index parameter to ensure that no detail indexes are recommended,
+kylin,ce8e04aff8,False,False,"KYLIN-6041 If modelContext is SnapshotSelected, do not collectResponseOfReusedModels",
+kylin,9fd82c01b0,False,False,KYLIN-6040 remove hasChecked and isLogicalViewConfigLegal,
+kylin,aa4952218a,False,False,KYLIN-6039 Optimize query placeholder search by reducing loop count,
+kylin,1536a74704,False,False,KYLIN-6038 fix storage v3 layout details deletion,"Co-authored-by: xuchen.xia <xuchen.xia@kyligence.io>
+"
+kylin,771d3c6b99,False,False,KYLIN-6037 migrate upgrade metadata to system metadata,"Co-authored-by: xuchen.xia <xuchen.xia@kyligence.io>
+"
+kylin,2ced249833,False,False,KYLIN-6053 Add OpenAPI to show internaltable details,
+kylin,721b7a5e02,False,False,KYLIN-6036 Skip tables without permissions when loading tables,"* validate host pattern
+
+---
+
+Co-authored-by: longfei.jiang <longfei.jiang@kyligence.io>
+Co-authored-by: sheng.huang <huangshengtx@163.com>
+"
+kylin,7dbdb7263b,False,False,KYLIN-6035 Support for showing project list in ops_plan,
+kylin,4a6e1893f5,False,False,KYLIN-6034 fix columns of OlapContext when top node is OlapWindowRel,"Co-authored-by: Xuecheng Shan <xuecheng.shan@kyligence.io>
+"
+kylin,847d1362a8,True,False,KYLIN-6033 Route to calcite engine when answer min/max query by metadata (#2282),Co-authored-by: Xuecheng Shan <shanxuecheng@gmail.com>
+kylin,01cf363291,False,False,"KYLIN-6032 Duplicate with KYLIN-5934, just format code",
+kylin,9db7d8de0a,False,False,KYLIN-6031 Add OpenAPI to show internalTable info (#2280),Co-authored-by: Yan Xin <206577840@qq.com>
+kylin,9284fa96a5,False,False,KYLIN-6030 rename table related api response attributes,Co-authored-by: 夏旭晨 <37445028+xiaxuchen@users.noreply.github.com>
+kylin,b11c5de8e5,False,False,KYLIN-6029 Ensure reset password successfully (#2278),"Co-authored-by: 夏旭晨 <37445028+xiaxuchen@users.noreply.github.com>
+Co-authored-by: xuchen.xia <xuchen.xia@kyligence.io>"
+kylin,103a087051,False,False,KYLIN-6028 fix parallel build/refresh job,"Co-authored-by: xuchen.xia <xuchen.xia@kyligence.io>
+"
+kylin,a7fd8bc2cf,False,False,KYLIN-6027 update example metadata files,"Co-authored-by: Xin.Yan <xin.yan@kyligence.io>
+"
+kylin,83cab86ac4,True,False,"KYLIN-6026 When table sourceType is JDBC,skip `calculateViewMetas`",
+kylin,1b3d5d56ce,True,False,KYLIN-6025 sort data to avoid too much data folder for internal table,
+kylin,1fd2a65180,False,False,KYLIN-6024 gluten metadata cache support rocksdb,
+kylin,d9bf2a9dc4,False,False,KYLIN-6023 fix invalid model renaming,"Co-authored-by: xuchen.xia <xuchen.xia@kyligence.io>
+"
+kylin,1ddc347b31,True,False,KYLIN-6022 internalTableLoading Job support parallel build,
+kylin,fa490cb879,False,False,KYLIN-6021 Add use_excel_serialization=true for CSV,
+kylin,3760d94270,False,False,KYLIN-6020 Add system-level/project-level configuration to check internal table directly,
+kylin,73f2091f75,True,False,KYLIN-6019 fix calculate scanRows and scanBytes (#2268),Co-authored-by: 夏旭晨 <37445028+xiaxuchen@users.noreply.github.com>
+kylin,0bdc1886e8,False,False,"KYLIN-6018 optimize metadata migrate tool 4x-->5x, run without kylin_config",
+kylin,871f9b893f,False,False,KYLIN-6017 Skip replay audit log when running metadata restore tool,
+kylin,e7a8207d61,False,False,KYLIN-6016 fix driver & executor load same class from different classpath randomly when executing building job,"* upgrade avro and protobuf-java version to fix Security Vulnerabilities
+
+Co-authored-by: Yinghao Lin <yinghao.lin@kyligence.io>
+Co-authored-by: Zhimin Wu <596361258@qq.com>
+Co-authored-by: Guoliang.Sun <gleonsun@163.com>
+"
+kylin,e7ca74ecc6,False,False,KYLIN-6013 OpenAPI check gluten is enabled,
+kylin,aeef1338b0,False,False,KYLIN-6011 unify job_lock fetch sequence when consuming job and producing job,
+kylin,5082123921,False,False,KYLIN-6010 Only InternalTableLoadingJob use gluten,
+kylin,56a189a585,True,False,KYLIN-6009 fix api performance,
+kylin,60545c35ac,False,False,KYLIN-6008 fix logical view,
+kylin,f9d16bf869,True,False,KYLIN-6007 fix filtering jobs with table identity fuzzy matching,
+kylin,492870a3ae,True,False,KYLIN-6005 Prefer using aggregate indexes for queries involving aggregations on a single table,
+kylin,ba4659c2c2,False,False,KYLIN-6004 check gluten enabled when load table as internal table (#2257),Co-authored-by: Zhong.Zhu <82999245+thy950523@users.noreply.github.com>
+kylin,99b0fc235e,False,False,KYLIN-6003 fix metadata import (#2256),Co-authored-by: Zhimin Wu <596361258@qq.com>
+kylin,92058344f4,False,False,KYLIN-6002 Synchronize computedColumns when operating models (#2255),Co-authored-by: Pengfei Zhan <dethrive@gmail.com>
+kylin,57b84223e7,False,False,KYLIN-6001 rename job table name as v2 (#2254),Co-authored-by: Zhiting Guo <35057824+frearb@users.noreply.github.com>
+kylin,b0f7965655,False,False,KYLIN-5999 fix query out of segment range (#2253),Co-authored-by: Xuecheng Shan <shanxuecheng@gmail.com>
+kylin,21d98f3ef2,False,False,KYLIN-5994 Fix JDBC source config validation,
+kylin,bd86f44d59,True,False,KYLIN-5997 fix query with streaming model,
+kylin,8f7807fb0e,False,False,KYLIN-5993 Internal table For website,
+kylin,b3cac1013a,False,False,KYLIN-5986 remove `org.apache.kylin.rest.controller.SparkSourceController`,
+kylin,5f3ef471b4,True,False,KYLIN-5982 Fix internal table error when single table model exists (#2244),Co-authored-by: Zhiting Guo <35057824+frearb@users.noreply.github.com>
+kylin,52ca2a081e,False,False,Update README.md,clickhouse name fix
+kylin,6477527d9f,False,False,KYLIN-5980 reformat internal table truncate and drop partition rest api,
+kylin,d918ccddc2,False,False,KYLIN-5981 upgrade tomcat version to fix high-risk security vulnerabilities,
+kylin,a6a37e813d,False,False,KYLIN-5979 Preload gulten cache,"* add default parameter in kylin-defaults0.properties
+
+* Index deletion forward compatibility
+
+* Fix spark-it and other ut
+
+---------
+
+Co-authored-by: jlf <longfei.jiang@kyligence.io>
+Co-authored-by: Pengfei Zhan <dethrive@gmail.com>
+Co-authored-by: Yinghao Lin <yinghao.lin@kyligence.io>
+Co-authored-by: Guoliang Sun <guoliang.sun@kyligence.io>
+"
+kylin,66e47dad27,False,False,KYLIN-5977 Update Gluten Ext Version,"* Fix Build due to  https://github.com/apache/incubator-gluten/pull/7057
+
+* minor fix ut
+
+---------
+
+Co-authored-by: kyligence-git <gluten@kyligence.io>
+Co-authored-by: Chang Chen <chang.chen@kyligence.io>
+Co-authored-by: Guoliang Sun <guoliang.sun@kyligence.io>
+"
+kylin,b2a47f2f46,True,False,KYLIN-5978 Reorder the gluten jar loader,"* set default properties
+
+* (use page index) sql.columnar.backend.ch.runtime_config.use_local_format = true
+
+* Fix spark-it and other ut
+
+---------
+
+Co-authored-by: Zhichao Zhang <zhangzc@apache.org>
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+Co-authored-by: zhong.zhu <mike950523@icloud.com>
+Co-authored-by: Guoliang Sun <guoliang.sun@kyligence.io>
+"
+kylin,96293c4421,False,False,minor fix readme,
+kylin,c7ba38e0b0,False,False,update readme for 5.0,
+kylin,c3b676012a,True,False,KYLIN-5973 fix streaming function,
+kylin,2bed985fdb,False,False,KYLIN-5975 Fix accepting recommendations,
+kylin,91a69a6068,False,False,[maven-release-plugin] prepare for next development iteration,
+kylin,ed638c4dd9,False,False,[maven-release-plugin] prepare release kylin-5.0.0,
+kylin,10d98b74d5,True,False,Add apache header,
+kylin,ff3377a2e0,False,False,"prepare for release, add GPG KEYS",
+kylin,043a540fc5,False,False,KYLIN-5970 [FOLLOWUP] Update standalone docker readme,
+kylin,1c8fb3d9b5,False,False,KYLIN-5970 Support kylin5 standalone docker,
+kylin,c9a8bfe7df,False,False,KYLIN-5968 Add frontend for streaming/fusion model,
+kylin,1373cef361,False,False,KYLIN-5974 fix utc time picker,
+kylin,cfd9257b9c,False,False,KYLIN-5974 fix internal table detail page partition column read error,
+kylin,1d76d14334,False,False,KYLIN-5973 fix streaming job,
+kylin,11e5951657,False,False,KYLIN-5972 Support start up without gluten,
+kylin,919da8d1c3,False,False,[MINOR] uniform internal table naming for frontend,
+kylin,4ace13c5a9,False,False,KYLIN-5971 Optimize bootstrap process when prepare gluten,
+kylin,7a56710956,False,False,KYLIN-5967 Fixes and Enhancements Related to InternalTables,"### Enhancements Related to InternalTables with Partitions
+
+1. Throw an exception when attempting to drop partitions that do not exist.
+2. Correct the response of the 'drop internal table partitions' API.
+3. When retrieving a table partition, throw an exception if the table does not exist.
+
+### Fixes Related to InternalTables
+
+1. Fix NPE (NullPointerException) during incremental builds.
+2. Update internal table information after creating delta files.
+3. Check the time-partitioned range while submitting internal table incremental refresh jobs.
+4. Exclude Log4j-related dependencies from `new-job.jar` to avoid loading the same class by different class loaders when `spark.executor.userClasspathFirst=true`.
+4. Delete `delta_log` on HDFS if `delta.save()` throws an exception, as the creation of a `delta_log` file can prevent further modifications to the table schema.
+5. Fix suicide job issue when updating internal tables.
+6. Add transaction for public ACL api
+7. Fix nonEmpty internalTable reloading error
+
+----------
+Co-authored by: Xuecheng Shan <xuecheng.shan@kyligence.io>
+Co-authored-by: Zhong.Zhu <82999245+thy950523@users.noreply.github.com>
+Co-authored-by: Zhiting Guo <35057824+frearb@users.noreply.github.com>
+Co-authored-by: Zhimin Wu <596361258@qq.com>
+"
+kylin,bdda09744d,True,False,KYLIN-5966 Reorder the loading order of gluten jar,"1. Reorder the loading order of gluten jar
+2. Set default properties
+
+---------
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+Co-authored-by: zhong.zhu <mike950523@icloud.com>
+"
+kylin,31919b223c,False,False,KYLIN-5962 Return correct realizationType when hitting snapshot/internalTable,"1. Return correct realizationType when hitting snapshot/internalTable
+2. Add query cache for internal table.
+
+---------
+Co-authored-by: Pengfei Zhan <dethrive@gmail.com>
+"
+kylin,2f429bdf49,True,False,KYLIN-5964 Full build reports error when executing layoutOptimizer,
+kylin,831f9a6892,True,False,KYLIN-5963 Building snapshot with new storage type,"1. Building snapshot with new storage type
+2. Fix storage cleaner
+3. Fix streaming job uuid length
+"
+kylin,294b46c2b0,False,False,KYLIN-5827 Add frontend to adjust params of index optimization,
+kylin,730ec05925,False,False,KYLIN-5961 fix load as native table button was not visible on source data page,
+kylin,0fdc49b3ec,False,False,KYLIN-5969 Package gluten dependencies into spark,
+kylin,18f6914417,False,False,KYLIN-5955 Kylin Package support gluten,
+kylin,8fde6b4aab,False,False,KYLIN-5959 Support internal table for website,
+kylin,671942f246,False,False,KYLIN-5958 Support storage v3 for website,
+kylin,6f5c8cd42e,False,False,KYLIN-5960 Add front-end for recommendation,
+kylin,c94c38ff7c,False,False,KYLIN-5957 Initialize sparkSession error for missing sync-profiler files,
+kylin,d4ce488cd1,True,False,KYLIN-5957 Initialize sparkSession error for missing sync-profiler files,
+kylin,928055a472,False,False,KYLIN-5956 Download correct spark for download-spark-user.sh,
+kylin,220a2dffd6,True,False,KYLIN-5952 Support recommendation for kylin5,"**SQL-Based Model and Index Creation**
+
+1. **Quick Model Creation:** Upload SQL files directly through the front-end interface to rapidly create models and generate corresponding indexes.
+
+2. **Index Optimization Recommendations:** Leverage existing models to recommend and optimize indexes, improving query performance.
+
+3. **Historical Query Analysis:** Generate index optimization suggestions based on query history. Select the most profitable recommendations through statistical analysis, which users can review and approve via the front-end interface.
+
+4. **Unnecessary Index Elimination:** Use statistical insights to identify and recommend the removal of redundant indexes.
+
+5. **Enhanced Left Join Models:** For left join models, add new dimension tables by configuring `kylin.smart.conf.model-opt-rule=append`.
+
+6. **Optimized Aggregation Indexes:** For excluded columns, configure `kylin.smart.conf.propose-all-foreign-keys=false` to maximize the aggregation of recommended indexes.
+
+7. **Further Configuration:** For additional recommended settings, refer to the full range of SmartConfig configurations and specific settings within the `KylinConfigBase` class.
+
+---------
+Co-authored-by: Yifei.Wu <vafuler945@gmail.com>
+Co-authored-by: Yifan Zhang <event.dimlas@gmail.com>
+Co-authored-by: Zhiting Guo <35057824+frearb@users.noreply.github.com>
+Co-authored-by: huangfeng1993 <715187657@qq.com>
+Co-authored-by: Junqing Cai <caicai121723@163.com>
+Co-authored-by: Jiale He <965374246@qq.com>
+Co-authored-by: Liang.Hua <36814772+jacobhua@users.noreply.github.com>
+Co-authored-by: lixiang <447399170@qq.com>
+Co-authored-by: Ruixuan Zhang <ruixuan.zhang@kyligence.io>
+Co-authored-by: lionelcao <whucaolu@gmail.com>
+Co-authored-by: Xuecheng Shan <shanxuecheng@gmail.com>
+Co-authored-by: Zhimin Wu <596361258@qq.com>
+Co-authored-by: feng.zhu <fishcus@outlook.com>
+Co-authored-by: Cheng Hao <chenghao2262@users.noreply.github.com>
+Co-authored-by: xinbei <xinbei.fu.gr@dartmouth.edu>
+Co-authored-by: bingfeng.guo <546745169@qq.com>
+Co-authored-by: lxian2shell <lxian2shell@gmail.com>
+"
+kylin,4d5328930b,False,False,KYLIN-5954 Optimize Bootstrap,"---------
+Co-authored-by: jiale.he <jiale.he@kyligennce.io>
+Co-authored-by: junqing.cai <junqing.cai@kyligence.io>
+"
+kylin,508fe2e366,True,False,KYLIN-5953 Minor bugfixes of InternalTable,"A followUp issue of KYLIN-5948:
+1. Add table properties for internal table list
+2. Optimized delta delete
+3. Restore build script
+4. Skip validation only if source table is empty
+5. Optimized the execution time of deletion tasks
+6. Set jobName for internal table job
+7. Bugfix empty internal table update
+
+---------
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+Co-authored-by: huangsheng <huangshengtx@163.com>
+Co-authored-by: Zhimin Wu <596361258@qq.com>
+Co-authored-by: 7mming7 <7mming7@gmail.com>
+"
+kylin,a0e06936a5,True,False,KYLIN-5948 Support internal table & explain query plan,"1. Internal table loading
+2. support gluten query
+3. Add internal table APIs
+4. Snapshot/InternalTable matching does not rely on model
+5. Support derived dimension query for Snapshot/InternalTable
+6. Support query internal table directly
+7. Support partition for internal table
+8. Support explain query plan
+
+---------
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+Co-authored-by: Pengfei Zhan <dethrive@gmail.com>
+Co-authored-by: huangsheng <huangshengtx@163.com>
+Co-authored-by: Zhong.Zhu <82999245+thy950523@users.noreply.github.com>
+Co-authored-by: Zhimin Wu <596361258@qq.com>
+"
+kylin,64408cefd7,True,False,KYLIN-5949 Kylin supports Delta Lake as Index storage,"1. Support Delta Lake as Index storage.
+2. When querying, you can choose to cache the Delta Log on the driver or in RDD Cache mode.
+3. V1 and V3 storage is isolated at the model level.
+4. Data storage is no longer divided into segments.
+5. Query storage optimization can be performed at the index level.
+
+Co-authored-by: Mingming Ge <7mming7@gmail.com>
+"
+kylin,e2d4e6c7c2,True,False,KYLIN-5950 Fix debug in local mode,
+kylin,5a4dc93b8b,True,False,KYLIN-5946 Added gluten plugin(CH Backend) for query engine,"The following new features have been added:
+* Support pushdown query use gluten
+* Support fallback query to spark by configuration
+* Adapted some special functions and operators, like `floor_datetime`, `bitmap`, `KylinFileSourceScanExec` and so on.
+* Add more ut for gluten query
+* Update dependence for gluten
+
+--------------
+Co-authored-by: Zhichao Zhang <zhangzc@apache.org>
+Co-authored-by: jiawei.li <1019037687@qq.com>
+Co-authored-by: sunbiaobiao <sunbiaobiaooo@gmail.com>
+Co-authored-by: Shuai li <loneylee@live.cn>
+Co-authored-by: zhong.zhu <mike950523@icloud.com>
+Co-authored-by: wenzheng.liu <lwz9103@163.com>
+Co-authored-by: Chang Chen <chang.chen@kyligence.io>
+Co-authored-by: Zhiting Guo <35057824+frearb@users.noreply.github.com>
+"
+kylin,deabeb4ea6,False,False,KYLIN-5947 remove useless phantomjs-prebuilt,
+kylin,03e5a29ee2,True,False,KYLIN-5945 Metadata refactor,"--------------
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+Co-authored-by: hellozepp <jingtianyy@qq.com>
+"
+kylin,3a30dcb098,True,False,KYLIN-5944 Remove second storage,
+kylin,77201e7bcd,False,False,KYLIN-5943 Upgrade spark to 3.3.0-kylin-4.6.26.0,
+kylin,cf19f57f66,False,False,KYLIN-5915 Upgrade jars for vulnerabilities and upgrade postgresql version,
+kylin,4de56d5290,False,False,KYLIN-5942 Merge duplicate recommended indexes,
+kylin,f8440531c5,False,False,KYLIN-5941 Add conf to control OlapContext recutting times,
+kylin,bc045fd15c,False,False,KYLIN-5940 File size estimation is inaccurate,"1. if `soft-affinity.enabled` is enabled, fileSize estimation is inaccurate
+"
+kylin,b925bc2990,False,False,KYLIN-5939 Only system admin can access sparder UI,"1. add `kylin.query.engine.spark-ui-acl.enabled`, by default false
+2. only system admin can access sparder UI
+"
+kylin,c66d460ac9,False,False,KYLIN-5938 Fix swagger can not disable,
+kylin,f3c06b446b,False,False,KYLIN-5937 PushDown select star case-sensitive,
+kylin,8032e5b75b,False,False,KYLIN-5936 Modify stage status serially,
+kylin,b4ad246976,False,False,KYLIN-5935 Parameters for retrying job building can not work,
+kylin,90a390f4e3,False,False,KYLIN-5934 Model validation failed for computedColumn contains escaping slash,
+kylin,b61da78d62,False,False,KYLIN-5933 Split large transaction in loading table api,
+kylin,c8990ea264,False,False,KYLIN-5932 Support info of stackTrace interception,
+kylin,c71e00c5b4,False,False,KYLIN-5917 SegmentPruningRule optimization for `in` and `not in` operators,
+kylin,3d8b5de3c9,True,False,KYLIN-5931 Improvement of the sql hints extraction,
+kylin,5a9da8d168,False,False,KYLIN-5930 Optimization api of health check,
+kylin,d5c3af09e1,False,False,KYLIN-5929 Optimization of deleting auditLog,
+kylin,4961330fdf,False,False,KYLIN-5928 Update ScalarSubqueryJoinRule to adapt calcite 1.30,
+kylin,e0985109c9,False,False,KYLIN-5927 Fix api of refreshing catalog and updating job status,"1. checking whether requests need to be forwarded while updating job status
+2. fix refresh catalog api
+"
+kylin,9eb11b2617,False,False,KYLIN-5926 Turn off OptimizeOneRowJoin for query,
+kylin,85f5c72430,False,False,KYLIN-5925 Fix the api to updating user password,
+kylin,b60db130c8,False,False,KYLIN-5923 Optimization of loading index,
+kylin,2f06a0dff8,False,False,KYLIN-5924 Add conf to control view check,"1. add `kylin.source.ddl.view-check.enabled` to control view checker
+"
+kylin,884f705e99,False,False,KYLIN-5916 Layout deletion compatibility for segment completion api,
+kylin,f3c101f906,False,False,KYLIN-5918 Add open api to delete project config,
+kylin,b6e66ef037,True,False,KYLIN-5919 Re-design SubtractBitmap function,"1. remove Subtract in BitmapUuidFunction
+2. add new SubtractBitmap
+"
+kylin,5bea1e40f9,False,False,KYLIN-5922 Null value of Model description causes NPE,
+kylin,5491e9af4e,False,False,KYLIN-5921 Layout deletion compatibility for segment completion api,
+kylin,35c0c5a6b6,False,False,KYLIN-5920 Fix decimal precision problem,
+kylin,17587144e4,True,False,KYLIN-5914 Upgrade to Calcite 1.30,"1. Set project bloat to Calcite default value 100, and remove `kylin.query.project-merge-with-bloat-enabled`;
+2. remove `kylin.query.calcite.keep-in-clause` & `kylin.query.calcite.convert-multiple-columns-in-to-or`, use SqlToRelConverter supports in-to-or threshold, the property is `kylin.query.convert-in-to-or-threshold` set to calcite default value 20;
+3. SqlToRelConverter supports project bloat, the value is same with ProjectMergeRule;
+4. Simplify FilterJoinConditionMergeRule;
+5. Fix OlapJoinRule for nonEquivJoin;
+6. ComputedColumn no longer replace potential ComputedColumn for AggregateCalls;
+7. Remove `kylin.smart.conf.memory-tuning`;
+8. Add `kylin.query.filter-condition-count` to avoid time over when pruning segments, the default value is 20;
+9. Make decimal multiply/quotation result has the same deduced scale/precision;
+10. ComputedColumnRewriter replace cc with RexNode, optimize ConvertToComputedColumn;
+11. SqlConverter#createOperatorTable load SqlLibrary#SPARK functions: `ifnull(null, null)` need NullType;
+12. Upgrade Spark version to 3.3.0-kylin-4.6.23.0;
+13. Consider the literal value of operators `=` and `in` the same;
+14. Set conf `kylin.query.join-match-optimization-enabled` to project level
+"
+kylin,e4293223d5,True,False,KYLIN-5913 Supports intersection operators: union/subtraction,"Co-authored-by: jinyishu <260155636@qq.com>
+"
+kylin,13529299f3,True,False,KYLIN-5912 Rebuild the dictionary subject to the underlying data changes,
+kylin,c423d868a8,False,False,KYLIN-5911 Add indexes for queryHistory table,
+kylin,7229c61572,False,False,KYLIN-5910 Enhancement of query log,
+kylin,15f11114bb,False,False,KYLIN-5909 Replacing ParameterExpression with Iteration,
+kylin,30108b22b7,False,False,KYLIN-5908 ArrayIndexOutOfBoundsException caused by empty subpartition,
+kylin,00f02da532,False,False,KYLIN-5907 Overwrite model with locked indexes,"1. overwrite model with locked indexes
+2. make thread safe for writing `child_process` file
+3. query node starts with HDFSMetadataStore
+
+---------
+
+Co-authored-by: Xuecheng Shan <xuecheng.shan@kyligence.io>
+"
+kylin,9758ae0513,False,False,KYLIN-5906 Upgrade spark version to 3.3.0-kylin-4.6.22.0,
+kylin,1f507ba336,False,False,KYLIN-5905 Fix vulnerbility & upgrade spring-web to 5.3.32,
+kylin,e9a3bf6c8d,False,False,KYLIN-5904 Support specified models to answer query,
+kylin,f335159ee4,False,False,KYLIN-5903 Separate jdbc datasource by project,
+kylin,8f60cb738b,False,False,KYLIN-5902 CountDistinctCaseWhenFunctionRule encounters NPE,
+kylin,e146e6e7c6,False,False,KYLIN-5901 Timestampadd function does not support column of string type,
+kylin,673249c3b8,False,False,KYLIN-5900 Add logicalView DDL open api,
+kylin,205a100e17,False,False,KYLIN-5899 Optimization of job table and transaction,"1. Add index of project and model_id for job table.
+2. Ops booter add async-profiler-lib.
+3. transparent transaction should skip fetch memory lock.
+4. Optimize the performance of accessing the job_info table.
+
+---------
+Co-authored-by: Xuecheng Shan <xuecheng.shan@kyligence.io>
+Co-authored-by: sibing.zhang <sibing.zhang@qq.com>
+"
+kylin,0dea2d3ae2,False,False,KYLIN-5898 Converted subQuery with alias cannot query,
+kylin,34a6057b82,False,False,KYLIN-5897 Support ArgoDB index building,
+kylin,6fe1b4b43e,True,False,KYLIN-5896 Use crontab expression to periodic GC,
+kylin,32a2cbac59,False,False,KYLIN-5895 Support list model by sorted recommendation count,
+kylin,954d66aaa4,False,False,KYLIN-5894 Temporary writable db config support for hive transactional table building,
+kylin,2b5aca4152,False,False,KYLIN-5893 Support getting job list by type for api,"1. Get segment api fix err msg
+2. Support getting job list by type for api
+"
+kylin,3468db9ad6,False,False,KYLIN-5892 Filter out computedColumn which cannot be covered by dimensions/measures,
+kylin,d8fcfb595f,False,False,KYLIN-5891 Provide model level parameter conf api,
+kylin,6a5ecd6967,True,False,KYLIN-5890 The available queue capacity size is inaccurate,
+kylin,e30b72d60f,False,False,KYLIN-5889 Pushdown query to Spark for string plus operation,
+kylin,4bb994180f,True,False,"KYLIN-5888 Support _ymdint_between(date1, date2) function",
+kylin,01ba8e4ace,False,False,KYLIN-5887 Decimal division causes scale loss,
+kylin,cdbd25aacf,False,False,KYLIN-5886 Add open api for cloning model,
+kylin,25e2bd6128,False,False,KYLIN-5885 Optimize segment pruning,
+kylin,0fcd768a62,True,False,KYLIN-5884 Logical views support JDBC data sources,
+kylin,dd79a67317,False,False,KYLIN-5883 Enable aggregate pushDown,"Fix rewriteRexNodeList method since it could produce NULL result.
+Fix OlapAggJoinTransposeRule infinite loop.
+Fix CALCITE-2278.
+Refactor OlapAggJoinTransposeRule createNewProjects method.
+"
+kylin,98f6b1fd4c,False,False,KYLIN-5882 Collecting expandedFilterConditions to avoid segmentPruning failure,
+kylin,76d840fc3d,False,False,KYLIN-5881 Importing models from other project merges ruleBasedIndex,
+kylin,94355492ba,True,False,KYLIN-5880 Read/write layout files with dynamical adjusted parquet conf,"1. auto set `spark.sql.files.maxPartitionBytes` for query.
+2. auto set `parquet.block.size` and `parquet.page.size.row.check.max`
+for building job.
+"
+kylin,41d541a6cf,True,False,KYLIN-5879 Update spark version to 3.3.0-kylin-4.6.18.0,"Use dataset iterator api to reduce driver memory use.
+Add interceptor to clean query result block.
+Set `kylin.query.use-iterable-collect` to false by default.
+"
+kylin,46e6637071,False,False,KYLIN-5878 ReduceExpressionRule does not work for OlapRel,"Calcite sometimes gives inappropriate cost in VolcanoPlanner,
+let the ReduceExpressionRule run again in post-optimization
+so that SegmentPruningRule and FilePruner can work.
+
+ReduceExpressionRule can only work for LogicalProject,
+however, OlapProjectRel extends Project. Therefore,
+the conversion use these rules in the ReduceExpressionRule don't work.
+This pull request will define some rules in the KYLIN
+to overwrite the default ones.
+"
+kylin,ad294fde01,False,False,KYLIN-5877 Upgrade table schema of recommendation,
+kylin,c4e45aa956,False,False,KYLIN-5876 Avoid infinite match of OlapProjectMergeRule caused by project simplification,
+kylin,3914626750,True,False,KYLIN-5875 Enhance the simplification method of filter condition for segment pruning,
+kylin,0bfe5f075f,False,False,KYLIN-5874 Change 'max concurrent limit' to project level config,
+kylin,3ef254379f,False,False,KYLIN-5873 Check segment overlap before returning models,
+kylin,e5e3f482e4,False,False,KYLIN-5872 Support getting comments of hive table/column for dimensions of model view,
+kylin,51c2df9475,False,False,KYLIN-5871 Fix OpenAPI on broken model deletion,
+kylin,64c7941daa,True,False,KYLIN-5870 Fix async query status for out of segment range situation,
+kylin,2561a21bd3,False,False,KYLIN-5869 Column ACL missing alias while reusing with-items,
+kylin,9e9f13582c,True,False,KYLIN-5868 Add ifBigQuery API,
+kylin,dfbc63fc1d,False,False,KYLIN-5867 Return job id for table sampling,
+kylin,091e4709f3,False,False,KYLIN-5866 Desensitization of IP information in diagnostic package,
+kylin,f2d5f586ad,False,False,KYLIN-5865 Supports OlapFilterJoinRule.FILTER_ON_JOIN,"Co-authored-by: hao.chen <hao.chen@kyligence.io>
+"
+kylin,d2176edd57,True,False,KYLIN-5864 Fix the query functions `ifnull` and `substring`,
+kylin,098862e0b9,False,False,KYLIN-5863 Fix query bug caused by concurrent model deletions,
+kylin,132f4367b1,True,False,KYLIN-5862 Fix jobScheduler when resourceGroup is enabled,"Co-authored-by: Xuecheng Shan <xuecheng.shan@kyligence.io>
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+"
+kylin,aedb70fbed,True,False,KYLIN-5861 Change package of query optimization rules,
+kylin,dac9c8dd29,True,False,KYLIN-5860 Enable forbiddenapis check,
+kylin,b2e847a0e3,False,False,KYLIN-5859 Add cache in ProjectBundle for effectiveRewriteMeasures of table,
+kylin,a354fbe23e,True,False,KYLIN-5858 Upgrade the realization of query function `date_format`,
+kylin,d34d6761c7,False,False,KYLIN-5857 Fix jobScheduler related problems,"Stop job check before shutdown the system.
+Read the latest user metadata before updating.
+Mark the state to suicide for error or paused jobs.
+Allow setting max retry times for job transactions to avoid mvcc conflict.
+
+Co-authored-by: Xuecheng Shan <xuecheng.shan@kyligence.io>
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+"
+kylin,11af676016,True,False,KYLIN-5856 Merge content of KAPRel and OLAPRel into OlapRel,
+kylin,410698dc3d,False,False,KYLIN-5855 Upgrade jars for security problems,
+kylin,fb02c2bf83,True,False,"KYLIN-5854 In the R/W cluster, refreshed the snapshots automatically",
+kylin,a072088cc2,False,False,KYLIN-5853 Optimize job_info and job_lock tables,
+kylin,705fc2d1ea,False,False,KYLIN-5852 Support priority for jobScheduler,
+kylin,b03278ad46,False,False,KYLIN-5851 Fix weak password configuration item,
+kylin,cf32aa5cc2,True,False,KYLIN-5850 Enhancement of checking code style,
+kylin,926e4d2b9a,True,False,KYLIN-5848 update modules,
+kylin,3f9b9c83be,False,False,KYLIN-5846 upgrade spark version to 3.2.0-kylin-4.6.16.0,
+kylin,0bbb74ee79,False,False,KYLIN-5845 Avoid model initialization for multi-thread,
+kylin,e804eee81e,False,False,KYLIN-5844 & KYLIN-5843 Column ACL works for PushDown,"1. Column ACL works for PushDown
+2. Flat-table sql should consider acl
+"
+kylin,7d24ce642c,False,False,"KYLIN-5841 Fix vulnerability, Upgrade org.apache.avro:avro to version 1.11.3",
+kylin,1c05436a01,False,False,"KYLIN-5840 Fix vulnerability, Upgrade org.xerial.snappy:snappy-java to version 1.1.10.4",
+kylin,be22ca0de7,False,False,KYLIN-5839 Block agg-push-down for non-equal-join,"KYLIN-5382 only deals with the equal-join conditions and gives the
+corresponding test cases.
+KYLIN-5831 fixed the problem where non-equiv-join conditions were
+incorrectly converted to equivalent conditions. Due to the lack of test
+cases, a regression bug occurs in ContextUtil.isJoinFromSameContext.
+
+The related non-equiv-join sql is as follows.
+If you want a corresponding equal-join sql, just remove the condition
+content `or (t2.fcol_10 is null and t5.fcol_17 is null)`.
+
+```sql
+select t2.fcol_7 fcol_7, count(distinct t2.fcol_6) fcol_6
+from (select t1.company_code fcol_6, t1.type_name fcol_7,
+          case when t1.created_date = t0.fcol_1 then 'TRUE'
+          else 'FALSE' end fcol_10
+      from ( select company_code, created_date, type_name
+            from ""DEFAULT"".""TEST_AGG_PUSH_DOWN"" ) t1
+            join ( select company_code, max(created_date) fcol_1
+                   from ""DEFAULT"".""TEST_AGG_PUSH_DOWN""
+                   group by company_code
+            ) t0 on t1.company_code = t0.company_code
+    ) t2 join ( select 'TRUE' fcol_17 ) t5
+    on  t2.fcol_10 = t5.fcol_17 or (t2.fcol_10 is null and t5.fcol_17 is null)
+group by t2.fcol_7
+```
+"
+kylin,eacb62b8aa,False,False,KYLIN-5838 Replace join expression with the name of computedColumn,
+kylin,148d8f61aa,False,False,KYLIN-5837 Support only reusing user defined computedColumns,
+kylin,e49c2f15a6,False,False,KYLIN-5836 Fix mapr env building error,
+kylin,412eff5c73,False,False,KYLIN-5833 Use TableIndex answer select * only works for query,
+kylin,d7f37675e2,False,False,KYLIN-5832 Support queryDetect api,
+kylin,191d08c272,False,False,KYLIN-5830 Push columns of sortRel to subOlapContexts,
+kylin,f9255a515d,True,False,KYLIN-5829 Add a tool for generating sql from dumped metadata,
+kylin,c61dc41899,True,False,KYLIN-5828 Concurrently dict v2 jobs lead to abnormal encoding result,
+kylin,00352e8c2d,False,False,KYLIN-5817 Query scanRows and bytes are incorrect,
+kylin,2159699d8e,False,False,KYLIN-5816 Add zk lock for dict v3,
+kylin,768a5ececc,False,False,KYLIN-5815 Failed to add primaryKey of table when upgrading concurrently,
+kylin,ebd2f3d670,False,False,KYLIN-5814 Support lettuce sentinel mode,
+kylin,5092e7a239,True,False,KYLIN-5811 Enhancement of SCD2,"1. scd2 support join pairs of (>=, <=) and (>, <=)
+2. scd2 support recommendation
+3. correct toString and compare of NonEquiJoinCondition
+4. flat-table sql fix & add a setting to control suggest scd2 model
+
+Support semantically equivalent scd2 join conditions.
+For example: ""a >= b and c > a"" is equivalent to ""a >= b and a < c"".
+"
+kylin,dcfa26067f,False,False,KYLIN-5810 Add the spark.session.isDefined check in queryExec,
+kylin,630a3aa7ce,False,False,KYLIN-5809 Add TableIndex suggestion control in open api,
+kylin,c4aad6e78b,True,False,KYLIN-5808 Optimize performance when saving model/adding CC,
+kylin,a212350a51,False,False,KYLIN-5807 Fix query execute as user without data query acl,"Co-authored-by: Feng Zhu <fishcus@outlook.com>
+"
+kylin,085d707216,True,False,KYLIN-5805 Refactor project lock,"---------
+
+Co-authored-by: junqing.cai <junqing.cai@kyligence.io>
+Co-authored-by: Jiale He <jialehebo55@gmail.com>
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+"
+kylin,bfff6d002c,True,False,KYLIN-5803 Add file segments and smart cache,"---------
+
+Co-authored-by: Li Yang <liyang@apache.org>
+Co-authored-by: Liu He <1044366064@qq.com>
+Co-authored-by: sibing.zhang <sibing.zhang@qq.com>
+"
+kylin,9b8050e00a,False,False,KYLIN-5802 Models with the same name exist when restore metadata,
+kylin,e33ef57cce,False,False,KYLIN-5791 & KYLIN-5801 Fix computation of timestampdff & add_month,"1. Add datetype for add_month function as required
+2. Support string args for Timestampdiff constant computation
+"
+kylin,dc344ce2ff,False,False,KYLIN-5800 & KYLIN-5812 Support scalar subquery join aggregate pushdown,
+kylin,deb209f531,True,False,"KYLIN-5799 Fix round, bround, lpad, rpad function",
+kylin,4d3418c237,False,False,KYLIN-5798 Add user-table access cache for table-loading,
+kylin,82ee25fdf1,False,False,KYLIN-5797 Remove nacos jar,
+kylin,e824503eca,False,False,KYLIN-5796 Support databinder auto grow collections limit,
+kylin,91383f54d5,False,False,KYLIN-5795 Remove the check of `hadoop.tmp.dir`,
+kylin,07354967d4,False,False,KYLIN-5793 Fix Chinese gibberish when Spring ${} attribute injection,
+kylin,d6285db6ab,False,False,KYLIN-5792 Support ldap memberid mode,
+kylin,1d1ecbec63,False,False,"KYLIN-5823,fix text recognition bug",
+kylin,6adffadde7,False,False,"KYLIN-5825,fix aggregate modal and table index modal ui and fix chrome 50 layout bug",
+kylin,16f8da9071,False,False,"KYLIN-5822,support history table adds left-closed and right-closed time interval",
+kylin,458bddf09f,False,False,"KYLIN-5826,fix table index select all issue and fix load user or usergroup list filter issue",
+kylin,9e8ca1a953,False,False,"KYLIN-5824,refine handel error for export models",
+kylin,93fee73901,False,False,"KYLIN-5823,improve text recognition dialog of add batch dimensions",
+kylin,0d742c639c,False,False,"KYLIN-5821,fix model edit page pfk flag bug and enhance model canvas window position",
+kylin,e734e6e31b,False,False,"KYLIN-5819,optimize the warning message on the dialog for editing computed column",
+kylin,4ed3729312,False,False,KYLIN-5778 Upgrade spark to 3.2.0-kylin-4.6.14.0,"Add parquet footer read cache
+"
+kylin,30c4f28a16,False,False,KYLIN-5786 Add a write lock when merging v3 dict,
+kylin,2695c5da83,False,False,KYLIN-5790 Security of kafka-clients,"Co-authored-by: sibing.zhang <sibing.zhang@qq.com>
+"
+kylin,ca370d2dad,False,False,KYLIN-5789 Clean sparder history and spark history automatically,
+kylin,775efe62b5,True,False,KYLIN-5788 Enhance global dict on flat table encoding stage logging & retry,
+kylin,9db3502f80,True,False,KYLIN-5774 Optimize Calcite plan to convert spark logical plan,
+kylin,dd16079c42,True,False,KYLIN-5787 Use t-digest as spark percentile_approx function,
+kylin,d7d8098598,True,False,KYLIN-5785 Support implicit query of split function,"1. support split('aaa-bbb-ccc', '-')[0] implicit query
+2. support simplify not(true/false) to false/true
+"
+kylin,1367e9ccff,False,False,KYLIN-5784 Optimization for query history filters,
+kylin,40a10818a0,False,False,Add some code to compatible with the enterprise version,"---------
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+"
+kylin,8aaa87cbb3,True,False,KYLIN-5783 Round query result of decimal zero by config,
+kylin,1b63eefbc9,False,False,KYLIN-5782 Duplicated join keys result empty query result,"---------
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+"
+kylin,cb2a11d503,True,False,KYLIN-5781 Adjust the query result order of sql with union,"Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+"
+kylin,8929bb820c,False,False,KYLIN-5780 Dimension capacity of aggGroup does not work,
+kylin,9f269b527f,False,False,"KYLIN-5779 Without project permission，API ""/access/acls"" throws NPE","Co-authored-by: liang.hua <liang.hua@kyligence.io>
+"
+kylin,a67e854a1d,False,False,KYLIN-5777 Change spark.yarn.submit.file.replication from 1 to 3,
+kylin,5d781d1917,False,False,KYLIN-5776 Support parameter type is string for timestampadd function,
+kylin,8ab87c93b9,False,False,KYLIN-5775 upgrade testcontainers to 1.16.2,
+kylin,f6cc0ce32c,False,False,"KYLIN-5820,added pagination and add count distinct  function in batch measure dialog",
+kylin,8c91a1a4ed,False,False,"KYLIN-5813,improve query history page filter item and model list page button text",
+kylin,fd3b1313c0,True,False,fix frontend build sh,
+kylin,ad52aada8f,False,False,KYLIN-5773 update spark version to 3.2.0-kylin-4.6.13.0,
+kylin,90aa1def3d,False,False,KYLIN-5772 Fix vulnerability & excluding okio,
+kylin,64b52dea66,False,False,KYLIN-5771 Query cannot be interrupted during segment pruning,"Co-authored-by: Guangyuan Feng <guangyuan.feng@kyligence.io>
+"
+kylin,3dd581ecfa,False,False,KYLIN-5770 Upgrade spring-security-config from 5.7.8 from 5.7.10,
+kylin,738cf4af01,True,False,KYLIN-5769 Support split function,
+kylin,60da9e0ce1,True,False,KYLIN-5768 Refine and adjust some code for localCache,"---------
+Co-authored-by: sibingzhang <74443791+sibingzhang@users.noreply.github.com>
+Co-authored-by: sibing.zhang <sibing.zhang@qq.com>
+"
+kylin,180ff07afe,False,False,KYLIN-5745 Using a global thread pool to clean underlying storages,"1. Using a global thread pool to clean underlying storages;
+2. Launching cleaning tasks in the local thread and to ignore
+FileNotFoundException while collecting HDFS files.
+
+Co-authored-by: Guangyuan Feng <guangyuan.feng@kyligence.io>
+"
+kylin,d3b4469484,True,False,KYLIN-5767 Calculate total rows wrongly when connecting jdbc datasource,"---------
+Co-authored-by: liang.hua <liang.hua@kyligence.io>
+"
+kylin,a8ad269b3c,False,False,KYLIN-5766 Normalize query cache key,
+kylin,b7615c56bb,False,False,KYLIN-5765 Optimization of registering udf operators,
+kylin,cd09148868,False,False,KYLIN-5764 Sum expression supports if condition,
+kylin,046c97f54c,False,False,KYLIN-5759 Log governance of job building log,"1. move build log in kylin.build.log
+2. add LogConstant.SMART_CATEGORY
+"
+kylin,71a7a52d66,False,False,KYLIN-5763 Fix query history model filter,
+kylin,d977ce7bfc,False,False,KYLIN-5757 No way to deselect query objects after selecting all of them,
+kylin,bcd4220ef2,False,False,update spark version to 3.2.0-kylin-4.6.12.0,
+kylin,3cbcead2ed,False,False,KYLIN-5746 model list get optimize fix,
+kylin,227e7a0683,True,False,KYLIN-5741 punctuation optimized,
+kylin,d13199db74,True,False,"KYLIN-5744 Answering snapshot first, then answering by metadata","Hitting snapshot has a higher priority than
+answering min/max with metadata.
+
+Change the default behavior of routing query to metadata to true
+
+1. Fix timezone problem.
+Given the fact of min(cal_dt) = '2012-01-01',
+the result of `select min(cal_dt)  from test_kylin_fact`
+may give '2011-12-31' rather than '2012-01-01'.
+
+2. Fix min/max query hit a index without any dimensions.
+For example: `select min(cal_dt) as min_cal_dt from test_kylin_fact `
+hits index just has a measure of min(cal_dt),
+the SparkPlan is wrong: ` project --- project --- tableScan `;
+but the desired SparkPlan is: ` aggregate --- project --- tableScan `.
+"
+kylin,572d78a45b,False,False,KYLIN-5756 Concat string and number with + gives unexpected result,"KYLIN-5747 duplicated
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+"
+kylin,5532198301,False,False,KYLIN-5743 optimization of SumExpression prevents ProjectJoinTransposeRule to hit AggIndex,
+kylin,7cd3fd0ecc,False,False,KYLIN-5741 change all epoch when empty projects request,
+kylin,0e3354414d,False,False,KYLIN-5740 Equivalent aggregations matches index failed,"Equivalent aggregations matches index failed when using
+the strategy of dimension as measure.
+"
+kylin,1d665a8282,False,False,KYLIN-5762 Initialize job scheduler encounters NPE,
+kylin,c396134127,False,False,KYLIN-5742 Make the query result of duplicate group sets same as Spark,"Co-authored-by: Guangyuan Feng <guangyuan.feng@kyligence.io>
+"
+kylin,d008c28156,False,False,"KYLIN-5737 Fix vulnerabilities, upgrade tomcat-embed-core & netty (#30573)",
+kylin,b15367e3e2,False,False,KYLIN-5760 Support matching model exactly for list jobs,
+kylin,6816947de4,False,False,KYLIN-5762 Initialize job scheduler encounters NPE,"Co-authored-by: sibing.zhang <sibing.zhang@qq.com>
+"
+kylin,387e68d0a6,False,False,KYLIN-5733 TDS template modify to English,
+kylin,3ec3063135,False,False,KYLIN-5732 Upgrade snappy-java to fix vulnerabilities,
+kylin,8118afb449,False,False,KYLIN-5683 tree list load more columns issue,
+kylin,2067e8d641,False,False,KYLIN-5682 er graph column pagination issue,
+kylin,d7c58474ae,True,False,KYLIN-5730 Query dry-run for better modeling,
+kylin,c3e46254e0,False,False,[MINOR] Add icon for JetBrains Toolbox,
+kylin,51a41aa084,False,False,KYLIN-5729 Supports email notification when jobs are finished or discarded,
+kylin,0d1e38a55d,False,False,Add JIRA links in Git in IDEA,
+kylin,e3eaf05590,False,False,fix testcase data version info,
+kylin,652345ac72,False,False,optimize import,
+kylin,ff1bc03b44,False,False,fix testcase error,
+kylin,d3b512af90,False,False,fix test case error,
+kylin,f676b28346,False,False,KYLIN-5727 update spark version to 3.2.0-kylin-4.6.11.0,
+kylin,73e0104fc7,False,False,fix async query error,
+kylin,67ea6928e8,False,False,KYLIN-5721 [FOLLOW UP] fix calcite jar no to support timestampadd/diff's date string args,
+kylin,90834ef3bc,False,False,KYLIN-5726 Remove unnecessary execution goal for deploy plugin,
+kylin,b93d19181e,True,False,KYLIN-5721 [FOLLOW UP] add two date funcs to support date string args,"add timestampdiff、timestampadd to support date string args
+"
+kylin,6f5030377d,False,False,"KYLIN-5725 fix open the email notification configuration, to operate job and query failed","Co-authored-by: sibing.zhang <sibing.zhang@qq.com>
+"
+kylin,053a3293f3,False,False,KYLIN-5724 Support local debug & glue hive client cache,
+kylin,4753eb92cd,False,False,KYLIN-5723 optimize KylinConfigExt,
+kylin,75ce83ad66,False,False,KYLIN-5722 Optimize KylinConfigExt,
+kylin,bc00ef2ab5,False,False,KYLIN-5719 [FOLLOW UP] v3dct catch DeltaConcurrentModificationException,
+kylin,6855e40faf,False,False,"KYLIN-5721 make data_trunc support date string args and give tests to second,miniute,hour,extract funcs for date string args","* KYLIN-5721 make data_trunc support date string args and add test cases for second,miniute,hour,extract for date string args
+"
+kylin,db19826dd5,False,False,KYLIN-5720 Fix bug that all node can not get sessionid from http requert which redirect by query node caused by commit 'prevent early initialization of SessionRepository beans' from spring community,"Fix bug that all node can not get sessionid from http requert which redirect by query node caused by commit 'prevent early initialization of SessionRepository beans' from spring community
+https://github.com/spring-projects/spring-boot/issues/35240
+"
+kylin,ab4007b215,False,False,KYLIN-5719 add v3dict delta table check,
+kylin,58956007a6,False,False,"fix discarded failed jobs do not receive email notifications, etc.","Co-authored-by: sibing.zhang <sibing.zhang@qq.com>
+
+remove extra import
+"
+kylin,13366b6fb4,True,False,KYLIN-5718 V3 Dictionary Automatic Merge,"---------
+
+Co-authored-by: Mingming Ge <7mming7@gmail.com>
+"
+kylin,ab9b3dab31,True,False,KYLIN-5717 constant project expression eliminate error of to_date/to_timestamp function,
+kylin,9583e2bdaf,False,False,remove unused java file,
+kylin,5c814ecb22,False,False,License Limitation related,"---------
+Co-authored-by: longfei.jiang <longfei.jiang@kyligence.io>
+"
+kylin,1d42d60206,False,False,KYLIN-5715 Using isolated env with fixed locale for cmd diff,
+kylin,becc65b6c9,False,False,KYLIN-5714 job event log diag dump for model or project config,
+kylin,3400c96600,True,False,KYLIN-5713 support REGEXP_EXTRACT function,
+kylin,6697caabea,False,False,KYLIN-5712 upper case request params in open api create model & comments…,
+kylin,4fb83dd593,False,False,KYLIN-5711 fix query limit get metadata url bug when node type is query,"--------------
+Co-authored-by: liang.hua <liang.hua@kyligence.io>
+"
+kylin,220d272532,True,False,KYLIN-5710 Remove audit log from the diagnostic package by default,
+kylin,d39787c91c,False,False,KYLIN-5709 Support modifying column comment attribute,
+kylin,cf5fc3b900,False,False,KYLIN-5706 [FOLLOW UP] fix bug,"---------
+
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+"
+kylin,443adfc162,False,False,KYLIN-5708 add LOG_TIME_PATTERN_WITH_TRACE_ID in getJobLogPattern,
+kylin,7f143a8bef,False,False,KYLIN-5707 update calcite to 1.116.0-kylin-4.x-r028,
+kylin,8aca676867,False,False,KYLIN-5706 fix shell command injection,"---------
+
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+"
+kylin,5dbf6bcd87,False,False,Refactor email notification function,
+kylin,1b9d519bbb,True,False,KYLIN-5704 Avoid exceptions on iterating filters and support pruning segments with cast-in expressions on dimension columns.,"---------
+
+Co-authored-by: Guangyuan Feng <guangyuan.feng@kyligence.io>
+"
+kylin,8de5c7a712,True,False,Add package info in front end,
+kylin,4a715e2ebf,True,False,Verify run Kylin in IDEA guide,"- dev-support/contributor/README.md is fully rewrote and tested on my laptop based this commit
+"
+kylin,235e2a2c6f,True,False,Fix for remote debug & code style,
+kylin,99574f90e7,True,False,Remove outdated modules,"Since second storage modules is not well maintained, this commit will remove source code of second storage modules and use 5.0.0-beta in pom.xml. Full tests is succeed.
+"
+kylin,79a8163249,False,False,Update release pipeline,
+kylin,1b9e2794e6,True,False,Optimize release pipeline,
+kylin,f9b65d350d,False,False,KYLIN-5700 fix shell command injection,"---------
+
+Co-authored-by: Zhiting Guo <35057824+frearb@users.noreply.github.com>
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+"
+kylin,352e7f68bc,False,False,KYLIN-5699 support special character for computed column,
+kylin,ba2efe1a6a,False,False,KYLIN-5699 support special character for bitmap measure column,
+kylin,38280f3b4d,False,False,KYLIN-5698 fix creating tableindex cannot get column type,
+kylin,d67a9f5d5d,False,False,mirror: Fix vulnerabilities & update spark,"1. upgrade tomcat-embed-core to 9.0.74
+2. release spark
+"
+kylin,da5b7a1471,False,False,"KYLIN-5695 [FOLLOW UP] Collecting model filter expressions without case sensitive, when importing models.","Co-authored-by: Guangyuan Feng <guangyuan.feng@kyligence.io>
+"
+kylin,794a63c854,False,False,KYLIN-5697 Log http request details for the authentication failure,"---------
+
+Co-authored-by: Guangyuan Feng <guangyuan.feng@kyligence.io>
+"
+kylin,66c16e04f3,False,False,KYLIN-5696 support special characters for logical view,
+kylin,cd08e98868,False,False,KYLIN-5695 Refine code to avoid potential issues on formatting model filter condition,"---------
+
+Co-authored-by: Guangyuan Feng <guangyuan.feng@kyligence.io>
+"
+kylin,6e29706df4,False,False,KYLIN-5694 The CONCAT function supports scenarios with less than two parameters,
+kylin,fffe5d3f0e,False,False,KYLIN-5633 [FOLLOW UP] match partial segments with high data integrity works between models,
+kylin,a60e825af1,False,False,KYLIN-5693 Avoid parquet footer reads twice in vectorized reader,
+kylin,0eea09e8cd,False,False,KYLIN-5692 Nested computed columns were incorrectly removed when editing the model,
+kylin,779bc03ed9,False,False,KYLIN-5691 make KYLIN5 date udfs  hold  string args,
+kylin,2e511129c9,False,False,KYLIN-5633 [FOLLOW UP] heterogeneous segments pruning works for second-storage layouts,
+kylin,57b733a7fc,False,False,KYLIN-5633 [FOLLOW UP] match partial segments with high data integrity works between models,
+kylin,af7291cfbd,False,False,[DIRTY] fix error when table index answer non select star query,
+kylin,db02b7f93b,False,False,KYLIN-5690 Optimize the Kylin read metadata for maxId,
+kylin,3a876267f0,False,False,[DIRTY] model names that exceed 127 characters,
+kylin,68bff04e1e,False,False,mirror: Fix vulnerabilities,"1. upgrade nimbus-jose-jwt from 7.9 to 9.23
+2. upgrade springboot framework from 2.6.14 to 2.7.12
+"
+kylin,b05930e845,False,False,KYLIN-5689 fix local debug in Kylin5,"* KYLIN-5689 allow 'dev' profile to run without sandbox, just local spark and local fs
+* KYLIN-5689 add h2 dependency to profile dev
+* KYLIN-5689 support mock prod metadata
+
+---------
+
+Co-authored-by: Li Yang <liyang@apache.org>
+"
+kylin,e96a233e08,False,False,KYLIN-5688 allows administrators to inherit data permissions from user groups,"---------
+
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+"
+kylin,15d8ddb448,False,False,"[DIRTY] Fix CI, update image of ClickHouseUtils",
+kylin,0ef5cac4bc,True,False,KYLIN-5687 Fix async query and resource detect step jobs incorrectly update metadata,
+kylin,3e8eec4ff5,False,False,[maven-release-plugin] prepare for next development iteration,
+kylin,2ec465c41d,False,False,[maven-release-plugin] prepare release kylin-5.0.0-beta,
+kylin,84db785aa6,True,False,Disable UT which switch text to Chinese,
+kylin,f68bed2bed,False,False,Upgrade release pipeline for 5.0.0-beta,
+kylin,037ff0db52,False,False,Unify with english error msg,
+kylin,194b6861bc,True,False,Update front-end url and remove meaningless test,
+kylin,1648e52d42,False,False,Fix compress.sh,
+kylin,987ad7e6ea,True,False,Fix unit_testing.sh,"Remove unnecessary tests
+Pass all mode succeed in my Macbook
+"
+kylin,4e92a78c30,True,False,Fix NPE for BasicService#getCurrentUserGroups,
+kylin,34fef6ef95,True,False,Minor fix,
+kylin,7f1f747e16,False,False,KYLIN-5686 query result open ModelAggregate and IndexDetails issue,
+kylin,4b097d1e31,False,False,KYLIN-5685 fix query issue,
+kylin,4093d3f0ac,False,False,KYLIN-5681 fix scd2 modeling,
+kylin,a4c6e8ad3e,False,False,KYLIN-5680 model alias issue,
+kylin,6c9afacfa3,False,False,KYLIN-5679 table index issue,
+kylin,894a4ef5c9,False,False,KYLIN-5678 model name 127 issue,
+kylin,0227326fdd,False,False,KYLIN-5677 fix constant measure validate issue,
+kylin,9a24d69d31,False,False,KYLIN-5676 show model_with_empty_segment tips,
+kylin,850bfc7389,True,False,Minor fix (#2143),"* Minor: Fix async-profiler script
+
+* Minor: Fix codestyle
+
+* Minor: Clean unused and large files
+
+* Minor fix"
+kylin,9572924c45,False,False,KYLIN-5675 fix usergroup assign large user bug,
+kylin,23aa4fd3c9,False,False,KYLIN-5674 model detail issue,
+kylin,cfe5c38033,False,False,KYLIN-5673 ui fix,
+kylin,11a91ca0be,False,False,KYLIN-5672 advance operator issue,
+kylin,07fae26ff7,False,False,KYLIN-5671 refine del agg issue,
+kylin,a21180a6b1,False,False,KYLIN-5670 add parameter for table max num,
+kylin,52c90186d2,False,False,KYLIN-5669 refine job detail issue,
+kylin,734a26e493,False,False,KYLIN-5668 refine mode edit jump issue,
+kylin,ec3b2fb963,False,False,KYLIN-5667 fix model list page issue,
+kylin,871fafaedc,False,False,KYLIN-5666 add tip when add base index,
+kylin,510c0c4ccb,False,False,KYLIN-5665 fix give up model edit route,
+kylin,0d942d5156,False,False,KYLIN-5664 no dim and meas index base type issue,
+kylin,f9a3f53267,False,False,KYLIN-5663 refine css issue,
+kylin,9c8496563b,False,False,KYLIN-5662 model list lite issue,
+kylin,0ab480c82e,False,False,KYLIN-5661 fix del cc from fact table issue,
+kylin,e717b82b67,False,False,KYLIN-5660 base indexes issue,
+kylin,956f5d0f7f,False,False,KYLIN-5659 refine SecurityProfile locals,
+kylin,e54a8244eb,False,False,KYLIN-5658 refine logic view editor issue,
+kylin,3422d22167,False,False,KYLIN-5657 fix model detail page size issue,
+kylin,2fb0f5a181,False,False,KYLIN-5656 lookup cc,
+kylin,cc42717d93,False,False,KYLIN-5655 refine page list layout and new %X issue,
+kylin,e860a47638,False,False,KYLIN-5654 Diagnostic host issue,
+kylin,00a739080f,False,False,KYLIN-5649 rm unused import,
+kylin,cf923f425f,False,False,"Fix CI, add log4j2 config",
+kylin,bdd471e2ff,False,False,update spark version to 3.2.0-kylin-4.6.9.0,
+kylin,c22a0aeb59,True,False,KYLIN-5653 add page index filter log (#30361),
+kylin,84a6afb389,False,False,KYLIN-5639 fix FI start error,
+kylin,f79e9fd1e3,False,False,KYLIN-5652 Fix out-of-order invocation of listeners on project epoch,
+kylin,fd87fe92fe,True,False,KYLIN-5651 supports obtaining table comment from Hive,
+kylin,56ddf4c112,True,False,KYLIN-5650 fix Building global dict can't read meta file on S3,
+kylin,f78bce44b7,True,False,KYLIN-5649 update some spark cache result,
+kylin,22616bdd36,True,False,KYLIN-5649 prefer AggIndex works when computed column appears in the index,"rewrite the projects of OlapProjectRel
+"
+kylin,ee8ac2cb01,False,False,"KYLIN-5643 add public api for batch delete index, fix response message","Co-authored-by: liang.hua <liang.hua@kyligence.io>
+"
+kylin,fea906f232,False,False,KYLIN-5648 add log for sparder init user (#30347),"Co-authored-by: liang.hua <liang.hua@kyligence.io>
+"
+kylin,7973ad7139,False,False,KYLIN-5647 add put hive_1_2_2 to HDFS before KE start (#30313),
+kylin,6dc5c992b6,True,False,"KYLIN-5646 Fix in yarn cluster mode, an error is reported for incrementally building the partition table job","Co-authored-by: sibing.zhang <sibing.zhang@qq.com>
+"
+kylin,eee97ea91b,False,False,KYLIN-5645 model list api add response params for frontend,
+kylin,f6646dba15,False,False,KYLIN-5639 IT of ClickHouse don't work for missing dependency,
+kylin,4e6a5acd79,False,False,"KYLIN-5644 fix diag api security, encryption changed from base64 to AES","Co-authored-by: liang.hua <liang.hua@kyligence.io>
+"
+kylin,b0a6fa3771,False,False,KYLIN-5643 add public api for batch delete index,"Co-authored-by: liang.hua <liang.hua@kyligence.io>
+"
+kylin,a6d1278f0e,False,False,KYLIN-5642 Align the default value of the parameter kylin.metadata.audit-log.max-size with the product manual,
+kylin,ed8b34665d,True,False,KYLIN-5641 fix set spark conf in serverless mode,
+kylin,e722aa6722,False,False,KYLIN-5633 fix recommendation on modelView & restore query behavior of hybrid model,
+kylin,3dc5bfd19c,False,False,KYLIN-5640 Support building dynamic bloom filter that adapts to data,
+kylin,7f648977f2,True,False,KYLIN-5639 Refine kylin-it dependency,
+kylin,92d08f1928,False,False,KYLIN-5638 KE create spark history dir auto in SparkApplication (#30295),
+kylin,3436ae7b9b,False,False,KYLIN-5637 minor fix get delta table ddl (#30286),
+kylin,e62f6ea42f,False,False,KYLIN-5636 automatically clean up dependent files after the build task,
+kylin,2398b03b5f,True,False,KYLIN-5633 move some layout choosing code to the module of query-common,
+kylin,24801c50f0,True,False,KYLIN-5635 adapt for delta table,
+kylin,ada7c4ee26,True,False,KYLIN-5634 Query node capacity expansion and reduction,
+kylin,4bda83a338,True,False,KYLIN-5633 optimize the pruning process of heterogeneous segments,
+kylin,b2859b0f6d,False,False,KYLIN-5632 Move candidate sorting method to the QueryRouter,
+kylin,dd46387c39,False,False,KYLIN-5632 move index matchers to ChooserContext,
+kylin,1b484fd4e4,True,False,"KYLIN-5632 fix some unstable ut, add some ignored ut, move some ut to the module of kylin-it",
+kylin,cc9a26b4e1,True,False,"KYLIN-5632 Rename, move package or drop some useless class",
+kylin,46e602943b,False,False,KYLIN-5632 Refactoring the selection logic of realizations,
+kylin,6afbcaad56,False,False,KYLIN-5631 refine logical view locales issue,
+kylin,acc84f2116,False,False,KYLIN-5630 refine history format css issue,
+kylin,cb82430a18,False,False,KYLIN-5629 fix fullload multi_partition_desc issue,
+kylin,9237cf2768,False,False,KYLIN-5628 logical params issue,
+kylin,75aacd9cc8,False,False,KYLIN-5627 refine logical view and ddl import table issue,
+kylin,d55edb81ed,False,False,KYLIN-5626 refine query history format issue,
+kylin,06884f6c93,False,False,KYLIN-5625 fix table index shard by issue,
+kylin,334b8b2ca4,False,False,KYLIN-5624 agg index / table index text recognize,
+kylin,1bad3e06ea,False,False,KYLIN-5623 refine reloadTables issue,
+kylin,63fcd76885,False,False,KYLIN-5622 logic view issue,
+kylin,ca0e37a43d,False,False,KYLIN-5621 fix segment list order issue,
+kylin,4d2f5d9bb8,False,False,KYLIN-5620 Unified the English copywriting on the model setting page,
+kylin,654b255391,False,False,"KYLIN-5619 Unify the English copywriting of the ""Save and Build"" button",
+kylin,e4449cae13,False,False,KYLIN-5618 Unify the copywriting of the ShardBy column on the Web GUI,
+kylin,997b27fc9e,False,False,KYLIN-5617 sumlc measure datatype issue,
+kylin,a248d91d89,False,False,KYLIN-5616 model description issue,
+kylin,b30c59b5f9,False,False,KYLIN-5615 sum_lc dup column issue,
+kylin,b18e7c60f3,False,False,KYLIN-5614 model edit autoCalcLayer issue,
+kylin,06ac176f6c,False,False,KYLIN-5613 same time format,
+kylin,b2fd0ca5bc,False,False,KYLIN-5612 click see detail btn failure,
+kylin,47190c4a4c,False,False,KYLIN-5611 Compatible with lower version browsers for sql-formatter,
+kylin,24e0d25b7e,False,False,KYLIN-5593 hide column data when has not data permission,
+kylin,9dc56720b4,False,False,KYLIN-5594 data permission,
+kylin,c9b1adaa25,False,False,KYLIN-5592 remove keyup event,
+kylin,d74ff3d56f,False,False,KYLIN-5589 sum lc measure,
+kylin,ce6cf7d44a,False,False,KYLIN-5610 Automatically cp some necessary jars from kylin/server/jars into kylin/spark/jas after download spark,
+kylin,0a769ba50b,False,False,KYLIN-5609 upgrade spark to 4.6.8.0,
+kylin,927fcaf569,False,False,KYLIN-5608 [FOLLOW UP] add UT,
+kylin,e594cf3a3e,False,False,KYLIN-5608 add agg groups fix order by input params,
+kylin,2d6356bb2b,False,False,KYLIN-5607 Fix multi-threaded acl access,
+kylin,43c2fba01f,False,False,KYLIN-5606 minor fix (#30283),
+kylin,ca7e405633,False,False,[KYLIN-5599] [FOLLOW UP] minor fix unassigned users,
+kylin,52694a13cf,False,False,KYLIN-5605 fix kerberosEnabled is null in FI platform (#30279),"* KYLIN-5605 fix kerberosEnabled is null in FI platform
+---------
+Co-authored-by: liang.hua <liang.hua@kyligence.io>
+"
+kylin,04a956f398,False,False,KYLIN-5604 add open api for update agg group (#30273),
+kylin,78a5fcf920,False,False,"[DIRTY] fix snyk, upgrade spark to 3.2.0-kylin-4.6.8.0-SNAPSHOT (#30271)",
+kylin,12b23b44e2,False,False,KYLIN-5603 fix V3 dict upgrade,
+kylin,609deb43a0,True,False,KYLIN-5602 add log for derived segment prune (#30254),"* KYLIN-5602 add log for derived segment prune
+"
+kylin,931854ad7c,True,False,KYLIN-5601 Temporarily Close AQE for dict build job (#30251),"* KYLIN-5601 Temporarily Close AQE for dict build job
+"
+kylin,40b34bd2a8,False,False,[DIRTY] kylin 4.X role Operation &Management design index behavior correct (#30257),
+kylin,97f3b8f274,False,False,KYLIN-5600 buf fix for ldap case insensitive (#30227) (#30261),"* KYLIN-5600 buf fix for ldap case insensitive (#30227)
+
+* code smell for ut
+"
+kylin,2cd3729b44,False,False,KYLIN-5599 add api returning unassigned users,
+kylin,aeb44b823d,False,False,KYLIN-5598 use zookeeper acl and auth in server discovery and global dict v2,"Co-authored-by: longfei.jiang <longfei.jiang@kyligence.io>
+"
+kylin,758fa4962c,False,False,KYLIN-5597 fix replace-jars-under-spark.sh when kerberosEnabled is null (#30239),"Co-authored-by: liang.hua <liang.hua@kyligence.io>
+"
+kylin,1a8387e70d,False,False,"[DIRTY] project name of ""storage/project/state"" api support case insensitive (#30240)","Co-authored-by: liang.hua <liang.hua@kyligence.io>
+"
+kylin,eb3da3e985,False,False,[KYLIN-5596] fix kylin5 dashboard test units error issue,
+kylin,9bc9a36829,True,False,KYLIN-5465 add dashboard Ui and api (#2097),"* [KYLIN-5465] add dashboard Ui and api
+
+* [KYLIN-5465] fix dependency
+
+* [KYLIN-5465] fix job metrics not refresh issue
+
+* [KYLIN-5465] fix code smell
+
+* [KYLIN-5465] fix code smell 1
+
+* [KYLIN-5465] fix code smell 1
+
+* [KYLIN-5465] modify method usage of UI
+
+---------
+
+Co-authored-by: cli2 <cli2@ebay.com>"
+kylin,d11b664759,False,False,KYLIN-5595 Launch Job Node not initialize spark session issue (#2127),"* [KYLIN-5595] Launch Job Node not initialize spark session issue
+
+* [KYLIN-5595] Launch Job Node not initialize spark session issue"
+kylin,a2259e133c,False,False,KYLIN-5588 Upgrade spark version to 3.2.0-kylin-4.6.7.0,
+kylin,88f766c742,False,False,KYLIN-5587 Upgrade spring-webmvc to 5.3.26 to fix the vulnerability,
+kylin,d65fc1e23e,False,False,KYLIN-5586 Upgrade json-smart from 2.4.7 to 2.4.9 to eliminate the vulnerability,
+kylin,00b3a17c2a,False,False,KYLIN-5580 [FOLLOWUP] Use SecureRandom to get random integer,
+kylin,3df1d8d3a3,False,False,"KYLIN-5585 Bug fix for loading tables, to add the corresponding message of the failure into http response",
+kylin,4dc173fda7,False,False,KYLIN-5584 Fixed sonar failures,
+kylin,3075031c16,False,False,"KYLIN-5583 Minor bug fix, and do optimization when computing query digest",
+kylin,bec0b64913,False,False,KYLIN-5582 Minor fix for query collectors on BloomFilter,
+kylin,85590405dd,True,False,KYLIN-5581 Query min and max aggregations using metadata for all data types.,
+kylin,ef676a7e1d,False,False,KYLIN-5580 Refactor multi-tenant to make resource separable,"Co-authored-by: sibing.zhang sibing.zhang@kyligence.io
+Co-authored-by: longfei.jiang longfei.jiang@kyligence.io
+"
+kylin,b548c90edc,True,False,KYLIN-5578 Support min/max aggregation queries using metadata response queries,
+kylin,e35d6a147a,False,False,KYLIN-5577 To fix the bug of checking upper case model alias,
+kylin,ee0b0ec92b,True,False,KYLIN-5576 Don't use the filters with subquery on partition columns to detect resources during build the model,
+kylin,6dc56d7315,False,False,KYLIN-5575 The operation and maintenance personnel have no access permission when they pass the index optimization suggestion,
+kylin,7ddcd87169,True,False,KYLIN-5574 To fix the error of building models when KE's meatadata is inconstent with Hive metastore's.,
+kylin,d4454d1eb7,False,False,KYLIN-5573 Refine error messages when loading more than 1000 tables,
+kylin,1612a76dfa,False,False,KYLIN-5572 Add a new REST API to build the specified indexes,
+kylin,b43fa19ae5,True,False,KYLIN-5571 Optimize the procedure of pushing down the query,
+kylin,17e2ca0f1a,False,False,KYLIN-5570 To fix sql with grouping sets returns incorrect result,
+kylin,c0b66e0eab,False,False,KYLIN-5569 Support manually setting SSH encrypted password in Job multi-live mode,
+kylin,e4642ae8f2,False,False,KYLIN-5568 Enhance the ability to identify customer metadata case sensitivity,
+kylin,83d71b03b4,True,False,KYLIN-5567 Rebrand kap-external modules to 'kylin' and add code checkstyles.,
+kylin,4556d12103,False,False,KYLIN-5566 Fix case insensitiveness when checking model existence,
+kylin,fa610e989a,False,False,KYLIN-5565 Upgrade netty-all & netty-codec version to 4.1.89.Final (#30118),
+kylin,03a44dc0c0,True,False,KYLIN-5564 Support building BloomFilters for the desired columns,
+kylin,9ee8b057cb,False,False,KYLIN-5563 Enable OPERATION role to manage INDEX,
+kylin,eb1dfe51f1,False,False,KYLIN-5562 Fix the issue Job may be scheduled repeatedly,"Co-authored-by: sibing.zhang <sibing.zhang@qq.com>
+"
+kylin,b51378390b,True,False,KYLIN-5561 Fix sumLC null val and optimize sumLC model build,
+kylin,d858fe0170,False,False,KYLIN-5560 Add traceId into each HTTP request and into log4j MDC to help tracing transactions.,
+kylin,7e739def55,False,False,KYLIN-5559 Upgrade Spark Avro version to 1.11.1 for the security reason,
+kylin,d9c37f7bcb,False,False,KYLIN-5558 Fix the issue of no child process file generated in query node,
+kylin,134ddb0e30,False,False,KYLIN-5557 Add response message for the request of canceling the asynchronous query,
+kylin,116718225b,False,False,KYLIN-5556 Add a new meothod to load tables with a threshold,
+kylin,1a286ea334,False,False,KYLIN-5555 Fix get effective layouts from all ready segments instead of from the latest ready segment when editing model.,
+kylin,84af3394b9,True,False,KYLIN-5527 [FOLLOWUP] Rename working layouts to effective layouts,
+kylin,3297beff72,False,False,KYLIN-5546 Add stop async query job api.,
+kylin,07a4be3795,True,False,KYLIN-5545 Try best to interrupt running queries and limit the number of queries to run.,
+kylin,10e4e9ec3a,False,False,KYLIN-5554 change tips when import same name model,
+kylin,b930cdb137,False,False,KYLIN-5553 display the result when run show create table,
+kylin,b4e366d894,False,False,KYLIN-5552 add style of break words,
+kylin,40165755ba,False,False,KYLIN-5551 get query history within one day,
+kylin,c3355e6e80,False,False,KYLIN-5550 change text in import model,
+kylin,cf9b4fba09,False,False,KYLIN-5549 display the number of used dimensions,
+kylin,425b154524,False,False,KYLIN-5548 change ddl text,
+kylin,fbe00ccb6f,False,False,KYLIN-5547 change the style of recognize aggregate modal,
+kylin,2878bb8279,False,False,KYLIN-5543 support ddl,
+kylin,9cadd4bccd,False,False,KYLIN-5543 validate dimensions,
+kylin,63634c28e0,False,False,KYLIN-5542 add a new indexType when query hit model,
+kylin,424bb2450e,False,False,KYLIN-5541 support aggregate index text recognize,
+kylin,1d1a9d0d60,False,False,[DIRTY] Fix Sonar,
+kylin,f508aa3439,False,False,mirror: remove unused import,
+kylin,e19d2918c5,False,False,mirror: fix UT for snapshot building,
+kylin,111723d7a4,False,False,"KYLIN-5537 Upgrade version, resolve vulnerability",
+kylin,e0599cbaed,False,False,[DIRTY] release kyspark 4.6.6.0,
+kylin,b10a87b65d,False,False,KYLIN-5530 [FOLLOW UP] fix config kylin.engine.persist-flat-use-snapshot-enabled,
+kylin,cb3f4e604f,True,False,KYLIN-5523 [FOLLOW UP] expand the filter condition expression to ensure compatibility,
+kylin,6309697701,False,False,KYLIN-5523 [FOLLOW UP] fix generate flat table sql,
+kylin,fb90074de2,False,False,KYLIN-5523 [FOLLOW UP] Fix using a computed column as the join key leads to a schema change failure,"KYLIN-5523 [FOLLOW UP] expression of computed column change will be treated as a significant change to the model
+KYLIN-5523 [FOLLOW UP] Table reloading cannot be affected by a damaged join key of computed column
+"
+kylin,9af54c0484,False,False,KYLIN-5534 [FOLLOW UP] Set 'kylin.model.skip-check-tds' to true,"Co-authored-by: sibing.zhang <sibing.zhang@qq.com>
+"
+kylin,10a180422c,False,False,"mirror: fix snyk, upgrade tomcat-embed-core from 9.0.69 to 9.0.71 fix snyk, upgrade commons-fileupload from 1.3.3 to 1.5",
+kylin,23bf641c01,False,False,KYLIN-5523 [FOLLOW UP] Fix the error caused by using ceil/floor functions in model filtering conditions.,
+kylin,c8a464d2ca,False,False,KYLIN-5533 [FOLLOW UP] fix BeanUtils copyProperties NPE,
+kylin,5d251e3139,False,False,KYLIN-5536 Limit the segment range of MAX query to improve query performance,"Co-authored-by: sibing.zhang <sibing.zhang@qq.com>
+"
+kylin,9bf63e0183,False,False,KYLIN-5535 Fix the username suffix matching,
+kylin,625c4b6c7e,False,False,KYLIN-5521 [FOLLOW UP] Fix JoinsGraph toString method StackOverFlow,
+kylin,df6ef0a5ae,False,False,KYLIN-5534 Fix the inconsistent behavior of exporting tds between normal users and admin,"Co-authored-by: sibing.zhang <sibing.zhang@qq.com>
+"
+kylin,2e29f00053,False,False,KYLIN-5533 add model list lite api,
+kylin,96d806eae8,False,False,"KYLIN-5532 When calcite optimize, can cancel query search",
+kylin,2e83b6e8a5,False,False,mirror: fix ut & compile,
+kylin,e39b34cb46,True,False,KYLIN-5531 remove redundancy code,
+kylin,2e60700e52,False,False,KYLIN-5521 [FOLLOW UP] fix LeftOrInner Join & unstable UT,
+kylin,80a87f9d53,False,False,"[DIRTY] Fix a build job is submitted in yarn cluster mode, it cannot be written into the driver log","Co-authored-by: sibing.zhang <sibing.zhang@qq.com>
+"
+kylin,597a9367ec,True,False,KYLIN-5530 remove repartition write KYLIN-5530 Optimized snapshot builds KYLIN-5530 Flat Table Repartition before writing data source tables/directories,
+kylin,620a6ad5bf,False,False,"KYLIN-5529 Support adding ""basic agg index"" or ""basic table index"" separately",
+kylin,842a0601a6,True,False,KYLIN-5528 support collect sparder gc,"* KYLIN-5528 support collect sparder gc
+
+* KYLIN-5528 add gc option to executor extraJavaOption
+
+* KYLIN-5528 change timeout to 30s
+"
+kylin,00e52f4b3f,True,False,[DIRTY] Rewrite spark InferFiltersFromConstraints,
+kylin,59a2e21034,True,False,KYLIN-5527 Data count check for segment layout building,
+kylin,5657afc7f2,False,False,KYLIN-5523 [FOLLOW UP] fix some function of cc as join key or filter column,
+kylin,4a889f08ab,False,False,KYLIN-5526 fix unique queue async query count more than setting,"*  KYLIN-5526 add check when add unique queue async query count
+"
+kylin,09ea457278,False,False,KYLIN-5525 fix error when model init error in multi threads,
+kylin,f929bd876e,True,False,KYLIN-5524 Supports CONCAT for variable arguments,
+kylin,2a152803bb,True,False,mirror: fix complie,
+kylin,2502c15632,False,False,KYLIN-5521 fix JoinsGraph,
+kylin,520e7c67ea,True,False,KYLIN-5523 computed column as join key & partition column,
+kylin,2cf578b0fa,False,False,KYLIN-5522 fix local debug mode,"* use commons-lang instead of commons-lang3
+
+* fix local debug mode
+"
+kylin,54940c9a9d,False,False,KYLIN-5521 fix LeftOrInner Join,
+kylin,f66b85f0d2,False,False,KYLIN-5521 fix JoinsGraph,
+kylin,be4e981b42,False,False,[DIRTY] fix maven package error,
+kylin,66fd4c6efe,False,False,[DIRTY] Release spark 3.2.0-kylin-4.6.5.0,
+kylin,c67ba03c63,False,False,[DIRTY] run sparder with local mode when proposing recommendations,
+kylin,75db3c0b2c,False,False,"KYLIN-5497 fix snyk vulnerabilities, upgrade hadoop-yarn-server-resourcemanager from 2.10.1 to 2.10.2",
+kylin,08dc9f9b35,False,False,KYLIN-5499 fix partition col format mismatch with type,
+kylin,b61ce536d0,False,False,KYLIN-5498 Fixed a bug where click Save and build btn and not pull up a build-task after changing the multil partition model to a full model,
+kylin,141eb4a7c3,False,False,KYLIN-5454 add UT for Async Query Result,
+kylin,95ef154a3e,False,False,"KYLIN-5497 fix snyk vulnerabilities, upgrade ant from 1.9.16 to1.10.11",
+kylin,11115c1c33,False,False,"KYLIN-5497 fix snyk vulnerabilities, upgrade org.yaml:snakeyaml from 1.31 to 1.32",
+kylin,f61397f172,False,False,[DIRTY] fix start streaming job throw NPE,
+kylin,2e9b3175f1,False,False,[DIRTY] fix issue when /tmp dir with noexec,
+kylin,8f38936d58,True,False,KYLIN-5496 Fix the query result is incorrect after the character type in the 'yyyy-mm-dd' format is converted to the timestamp type and then filtered,
+kylin,552f8f8fd4,False,False,KYLIN-5495 add async query count limit,
+kylin,bcdbf5fb08,False,False,KYLIN-5494 fix diag api security,
+kylin,b3f7cf32ae,False,False,[DIRTY] fix jdbc connection not close,
+kylin,d8cd3cd95c,False,False,KYLIN-5493 set epoch_target as primary key of epoch table,
+kylin,531a25f207,False,False,[DIRTY] fix upgrade in resource group,
+kylin,187bb21fa8,False,False,KYLIN-5492 fix compile issue,"Co-authored-by: qhzhou <qianhao.zhou@kyligence.io>
+"
+kylin,67ed3bed4e,False,False,KYLIN-5492 service modules refactor,"Co-authored-by: qhzhou <qianhao.zhou@kyligence.io>
+"
+kylin,dded9d64a5,False,False,KYLIN-5491 Partial Log Governance,
+kylin,6d032894b0,False,False,[DIRTY] ignore case with project name in resource group filter,
+kylin,0152ac9e04,False,False,KYLIN-5490 prometheus api add auth,"Co-authored-by: liang.hua <liang.hua@kyligence.io>
+"
+kylin,d5dac0f4b4,False,False,KYLIN-5518 export tds add add fields,
+kylin,63cc18fb53,False,False,KYLIN-5517 export all models,
+kylin,0df2ab7836,False,False,KYLIN-5516 snapshot setting issue,
+kylin,69fc2624f9,False,False,KYLIN-5515 add search fields is_fuzzy,
+kylin,0f9c9ae761,False,False,KYLIN-5512 refine search history local,
+kylin,48e571344d,False,False,KYLIN-5511 resolve the problem of RegExp in IE,
+kylin,dedbb24031,False,False,KYLIN-5510 support modify the model description,
+kylin,beec59208d,False,False,KYLIN-5509 add the select all option when export models,
+kylin,eb07871c71,False,False,KYLIN-5508 show the query time of failed sql,
+kylin,a65978dbc0,False,False,KYLIN-5507 bulid snapshot values issue,
+kylin,e230e0a782,False,False,KYLIN-5506 assign user group pagesize issue,
+kylin,bc9ae6188e,False,False,KYLIN-5505 remove cc column when delete fact tabel,
+kylin,73d0d5c387,False,False,KYLIN-5504 data-pick issue,
+kylin,f273aaa6be,False,False,KYLIN-5503 no project issue,
+kylin,a8fec1286b,False,False,KYLIN-5502 filter snapshot values issue,
+kylin,f3a3a061b7,False,False,KYLIN-5501 diagnostic last 30 days issue,
+kylin,17f21a47ca,False,False,KYLIN-5500 refine dimension trim issue,
+kylin,2312dbf4ba,False,False,[maven-release-plugin] prepare for next development iteration,
+kylin,340cd4a629,False,False,[maven-release-plugin] prepare release kylin-5.0.0-alpha,
+kylin,35d5bcd33e,False,False,Fix NPE for six UTs,
+kylin,e5a526ee1e,False,False,KYLIN-5519 DateFormatTest shouldn't rely on user's timezone,
+kylin,7015516a0a,False,False,"minor, disable several tests to shorten the overall time",
+kylin,b096e174d4,False,False,[maven-release-plugin] prepare for next development iteration,
+kylin,6057106513,False,False,[maven-release-plugin] prepare release kylin-5.0.0-alpha,
+kylin,c0e48bbcab,False,False,Update release scripts,
+kylin,57544d30db,True,False,Create first release of Kylin 5.X,
+kylin,ad85b9805f,False,False,KYLIN-5471 fix model edit cc panel issue,
+kylin,28d284d416,False,False,KYLIN-5489 refine user transfer css issue,
+kylin,479f4e45fb,False,False,KYLIN-5488 refine query chart issue,
+kylin,bb348f3f19,False,False,KYLIN-5487 refine sync comment name issue,
+kylin,4d152f1783,False,False,KYLIN-5486 format yyyyMMdd date time,
+kylin,c72fe0bd0c,False,False,KYLIN-5485 auto complete editor keywords,
+kylin,321547ec79,False,False,KYLIN-5484 remove duplicate partition time format,
+kylin,2794384883,False,False,KYLIN-5483 support IE,
+kylin,5fd4475cb6,False,False,KYLIN-5482 special character of col name issue,
+kylin,5707c5489d,False,False,KYLIN-5480 show the loading icon when segment job was running,
+kylin,8c8cffdf71,False,False,KYLIN-5481 fix assign user to usergroup issue,
+kylin,858d9b2acb,False,False,KYLIN-5479 fix search user by usergroup issue,
+kylin,26013268bf,False,False,KYLIN-5478 upgrade sql-formatter to 8.2.0,
+kylin,8c213bdab1,False,False,KYLIN-5407 KYLIN-5467 KYLIN-5468 KYLIN-5469 KYLIN-5470 KYLIN-5471 KYLIN-5476  (#2103),"* KYLIN-5467 After the batch data task list is deleted, the details page on the right is not deleted at the same time
+
+* KYLIN-5468 fix Click the ""Save"" button and the ""Save and Build Index"" icon to the right of it changes to the ""in Progress"" style
+
+* KYLIN-5469 Model index interface, adding filters may cause the following page-turning to be unusable
+
+* KYLIN-5470 Clear the last saved time range. The ""Save"" and ""Save and Add index"" buttons below should be grey
+
+* KYLIN-5471 Optimize the navigation bar of the model editing interface
+
+* KYLIN-5471 refine model edit layout
+
+* KYLIN-5471 limit model edit table min height
+
+* KYLIN-5471 refine model edit layout issue
+
+* KYLIN-5476 add validate tds api
+
+* KYLIN-5471 fix model edit and overview problems
+
+* KYLIN-5471 fix model edit problems
+
+* KYLIN-5471 change the er overview, change the style of grabbing
+
+* KYLIN-5471 change model navgitor styles
+
+* KYLIN-5471 change the last update time
+
+* KYLIN-5471 change the rule of show update guide
+
+* KYLIN-5471 refine model edit issues
+
+* KYLIN-5471 table default height
+
+* KYLIN-5471 show the no connected column text"
+kylin,b0169af73c,False,False,KYLIN-5280 Introduce memcached as a distributed cache for queries for Kylin5 (#2096),"* [EBAY-KYLIN-3526] Introduce memcached as a distributed cache for queries for Kylin5 (#33)
+
+* [EBAY-KYLIN-3526] Introduce memcached as a distributed cache for queries for Kylin5
+
+Co-authored-by: zhennzhang <zhennzhang@ebay.com>
+
+fix implicit conversion from Array to String
+
+[EBAY-KYLIN-3614] Add UTs for memcached on Kylin5.0
+
+KYLIN-5280 add UT with a embedded memcached server
+
+refine sonar issues
+
+KYLIN-5280 add ut for memcached cache status
+
+enable rename with tomcat log file rotate
+
+add UT for KeyHooklookup.KeyHook interface
+
+add UT for KeyHooklookup.KeyHook interface
+
+add UT for KeyHooklookup.KeyHook interface
+
+* KYLIN-5388 Fix ut coverage
+
+* KYLIN-5388 Fix ut case
+
+* KYLIN-5388 Add ut case for KeyHook and MemcachedConnectionFactory.
+
+* KYLIN-5388 Add exception thrown ut cases for CompositeMemcachedCache, add default settings ut case for memcachedConnectionFactoryBuilder
+
+* KYLIN-5388 Add ut case for RefinedKetamaModeLocator"
+kylin,88452fb8fc,False,False,Update readme,
+kylin,2ff0395353,False,False,KYLIN-5443 Optimize the ER diagram of the model list page,
+kylin,7fe52b8741,False,False,KYLIN-5450 fix NPE while col_order is not required,
+kylin,a81cecac2c,True,False,KYLIN-5461 Improve logical view descriptions,
+kylin,1cebc04393,False,False,KYLIN-5457 fix ldap authorize user group project permissions,"* KYLIN-5457 fix ldap authorize user group project permissions
+* KYLIN-5457 fix OpenUserGroupService
+"
+kylin,19be14f9e6,False,False,KYLIN-5449 fix storage quota issue,"Co-authored-by: qhzhou <qianhao.zhou@kyligence.io>
+"
+kylin,8f7f5eb5ff,False,False,[DIRTY] fix unstable test,"Co-authored-by: qhzhou <qianhao.zhou@kyligence.io>
+"
+kylin,f27ee33528,False,False,KYLIN-5460 fix upgrade in resource group,
+kylin,beabe662fd,False,False,KYLIN-5457 fix user group delete,
+kylin,0074b3d29a,False,False,[DIRTY] fix unstable UT,
+kylin,823300b39c,False,False,KYLIN-5449 fix diagnose tool issue,"Co-authored-by: qhzhou <qianhao.zhou@kyligence.io>
+"
+kylin,858d0ae6da,True,False,KYLIN-5459 Partial Log Governance,
+kylin,299bb67077,False,False,KYLIN-5458 max dimension combination doesn't work,
+kylin,3aff4aa461,True,False,KYLIN-5447 wrap logical view response,"KYLIN-5447 Wrap Logical View list
+"
+kylin,85efb638f2,False,False,KYLIN-5457 Optimize NKylinUserManager and NUserGroupManager,"* KYLIN-5457 Optimize NKylinUserManager and NUserGroupManager
+
+* KYLIN-5457 fix ut
+
+* KYLIN-5457 fix ut
+"
+kylin,eeaa487d31,False,False,KYLIN-5456 fix duplicate key when exporting tds,
+kylin,cf0b7a83d0,False,False,KYLIN-5455 Added parameter check items for /api/models/semantic API.  If PartitionDesc is null then set MultiPartitionDesc to null,"KYLIN-5455 Optimize the multi partition model judgment logic
+"
+kylin,db624c3e89,True,False,KYLIN-5454 Downloading the async query result may cause OOM,"Co-authored-by: Dorris Zhang <ruixuan.zhang@kyligence.io>
+"
+kylin,89b96f4743,False,False,"KYLIN-5452 Optimise constant queries, add cache for getBindable","* KYLIN-5452 Optimise constant queries, add cache for getBindable
+
+* KYLIN-5452 update calcite version
+"
+kylin,b0c2589044,False,False,KYLIN-5451 Avoid multiple local ip acquisitions,"* KYLIN-5451 Avoid multiple local ip acquisitions
+"
+kylin,7501e54df7,False,False,KYLIN-5448 update spring-boot-admin to 2.6.10,
+kylin,f044cdd593,False,False,"KYLIN-5448 fix snyk vulnerabilities, upgrade netty-codec and netty-codec-haproxy from 4.1.85.Final to 4.1.86.Final","* KYLIN-5448 fix snyk vulnerabilities, upgrade netty-codec and netty-codec-haproxy from 4.1.85.Final to 4.1.86.Final
+"
+kylin,f25edf0fca,False,False,"KYLIN-5448 fix snyk vulnerabilities, upgrade jettison from 1.1 to 1.5.2",
+kylin,857a79edef,False,False,KYLIN-5449 fix startup issue,"Co-authored-by: qhzhou <qianhao.zhou@kyligence.io>
+"
+kylin,5b41bca2ae,False,False,KYLIN-5450 check if shard by columns included in col orders,
+kylin,80d5df4df2,False,False,"KYLIN-5448 fix snyk vulnerabilities, upgrade protobuf-java from 3.16.1 to 3.16.3","* KYLIN-5448 fix snyk vulnerabilities, upgrade protobuf-java from 3.16.1 to 3.16.3
+"
+kylin,c9769b0ca2,False,False,KYLIN-5449 refactor common-service kylin-tool,"* refactor common-service kylin-tool
+
+* fix UT
+
+* fix UT
+
+* fix UT
+
+* fix code smell
+
+* fix code smell
+
+* fix code smell
+
+* remove systools pom file
+
+Co-authored-by: qhzhou <qianhao.zhou@kyligence.io>
+"
+kylin,7e9495c17c,False,False,KYLIN-5448 [FOLLOWUP] Update sprint-boot version & independent tomcat config,
+kylin,22e0a9d8d2,False,False,KYLIN-5447 delete ddl pom,
+kylin,90e908b69e,True,False,KYLIN-5447 Support Logical View,"Logical View
+"
+kylin,8be8d54aa1,False,False,KYLIN-5446 remove systools module,"* refactor common-server
+refactor query-service
+refactor job-service
+refactor modeling service & refactor HdfsCapacityMetrics
+remove useless code
+fix UT
+
+* move ACL entity
+
+* move ACL entity
+
+* move ACL entity
+
+* move ACL entity
+
+* move ACL entity
+
+* move ACL entity
+
+* fix code smell
+
+* remove systools
+
+* remove systools module
+
+* fix code smell
+
+* fix sonar issue
+
+* remove ignored test
+
+* Revert ""remove ignored test""
+
+This reverts commit a6bafdace41d11e40368b13e38338f5b86d6bdde.
+
+* fix comments
+
+Co-authored-by: qhzhou <qianhao.zhou@kyligence.io>
+"
+kylin,306af607b2,False,False, KYLIN-5445 minor fix log,
+kylin,b5c3fb16d4,False,False,KYLIN-5445 fix connection,
+kylin,665400c2bc,False,False,KYLIN-5445 minor fix sonar,
+kylin,4742188bde,False,False,KYLIN-5445 minor fix isPrimaryKeyExists throw exception when using low version mysql driver,
+kylin,ca4f1d6000,False,False,KYLIN-5445  set epoch_target as primary key of epoch table,"* KYLIN-5445  set epoch_target as primary key of epoch table
+
+* KYLIN-5445  minor fix default value
+
+* KYLIN-5445  minor add ut
+
+* KYLIN-5445  minor fix sonar
+"
+kylin,b2b3a6a8d2,True,False,KYLIN-5387 cost based index planner phase1 (#2089),"* cost based index planner phase1
+
+* use col order instead of layout index
+
+* [cost based index planner] fix comment: 1. remove useless TODO 2. remove useless code
+
+* [cost based index planner] add error code for cost based index planner job
+
+* change the cost based index planner it: change the metadata file to spark-it project; delete cube_planner test data"
+kylin,cce7bc9733,False,False,fix sonar,
+kylin,f241c010e1,False,False,KYLIN-5438 [FOLLOW UP] remove systools module,
+kylin,3e0348e2d9,False,False,[DIRTY] fix compile,
+kylin,00cfc75b40,False,False,[DIRTY] spark release 4.6.3.0,"spark release 4.6.3.0
+"
+kylin,b4496549e3,False,False,[DIRTY] Resolve missing code of metadata dump due to opencore merge,
+kylin,c69296d453,False,False,KYLIN-5435 [FOLLOW UP] Fix vulnerabilites,
+kylin,3111d4c94f,False,False,[DIRTY] add management prefix to KylinConfigCheckCLI,
+kylin,c00c312c3d,False,False,KYLIN-5432 [FOLLOW UP] update kyarthas to 3.6.7 for vulnerabilities,
+kylin,c16c2e712c,True,False,KYLIN-5442 Optimized for loading Kafka Kerberos keyTab,
+kylin,5d1ed563bb,True,False,KYLIN-5441 fix reset spark.sql.shuffle.partitions,"* KE-39271 fix reset spark.sql.shuffle.partitions
+"
+kylin,0f0f149bd5,False,False,"KYLIN-5440 Follow up, optimize the speed of three datasource API",
+kylin,2e4167126c,False,False,KYLIN-5439 fix read/write cluster db location error,
+kylin,68aa668a4c,False,False,KYLIN-5438 remove systools module,"* refactor engine spark pom
+refactor sys-tools
+remove BadRequestException
+move PasswordDecryptionException
+remove integration-service module
+refactor common-service
+refactor Broadcaster
+
+Co-authored-by: qhzhou <qianhao.zhou@kyligence.io>
+"
+kylin,4aabb62546,False,False,[DIRTY] update spark version to 3.2.0-kylin-4.6.3.0-SNAPSHOT,
+kylin,ea4c009b65,False,False,KYLIN-5437 disable stage transfer states from DISCARDED to others,"KYLIN-5437 disable stage job transfer states from DISCARDED to any other states
+"
+kylin,8e3844653a,False,False,[DIRTY] adapt sql hint of CubePriority when transforming sql,
+kylin,ac3459718d,False,False,KYLIN-5436 Fix restart build job failed,
+kylin,fd4f770e81,False,False,KYLIN-5435 Fix vulnerabilites,
+kylin,be6f0fd65b,False,False,"KYLIN-5434 Fix restart the build job, and the stage status displays abnormally",
+kylin,fd95ac41cf,False,False,"KYLIN-5433 Add system level parameter, and the storage quota function is turned off by default",
+kylin,b586547b78,False,False,KYLIN-5432 update kyarthas to 3.6.7 for vulnerabilities,
+kylin,f0e2b90331,True,False,KYLIN-5431 enhanced aggregate push-down for runtime joining snapshot,
+kylin,1e08d51b75,True,False,KYLIN-5430 skip shard pruning for in expr,
+kylin,f67bc74bd6,False,False,KYLIN-5428 [FOLLOW UP] fix packaging issue,"Co-authored-by: qhzhou <qianhao.zhou@kyligence.io>
+"
+kylin,04e0397280,False,False,KYLIN-5429 upgrade spring-session,
+kylin,b0c7326856,False,False,KYLIN-5428 Module refactor,"* refactor sys-tools & kylin-tool
+
+* fix core-storage UT
+
+* fix kylin-tool pom
+
+* refactor core-job
+
+* refactor core-job
+
+* refactor core-job
+
+* fix code smell
+
+* fix UT
+
+Co-authored-by: qhzhou <qianhao.zhou@kyligence.io>
+"
+kylin,d0d0c7cb65,False,False,"[DIRTY] ignore HdfsCapacityMetricsTest#testRegisterHdfsMetrics(), Will be fixed",
+kylin,9006fc9236,False,False,KYLIN-5427 fix null password exception message,
+kylin,4be76ac572,True,False,KYLIN-5426 fix spark collect ddl,
+kylin,e4e59cd6b0,False,False,KYLIN-5425 fix api security,"Co-authored-by: liang.hua <liang.hua@kyligence.io>
+"
+kylin,76dc3a616a,False,False,KYLIN-5422 fix ceil function codegen error,
+kylin,6d642e7f05,False,False,KYLIN-5421 fix login user name the same as LDAP user,"* KYLIN-5421 fix login user name the same as LDAP user
+"
+kylin,82685b39a5,False,False,KYLIN-5420 ops plan query metric add constant tag,"* KYLIN-5420 ops plan query metric add constant tag
+
+* KYLIN-5420 add monitor metrics for long running jobs, fix rules
+
+Co-authored-by: liang.hua <liang.hua@kyligence.io>
+"
+kylin,256414c3a0,False,False,revert KYLIN-5407 CH query total_scan_count issue,
+kylin,3a5aa3c258,False,False,KYLIN-5424 show index details from query table,
+kylin,d7af308ea7,False,False,KYLIN-5423 refine hive datasource table loading more issue,
+kylin,810c1625cb,False,False,KYLIN-5419 remove frontend code of AUTO_MAIN model type for kylin5,
+kylin,e104fa1051,False,False,KYLIN-5407 CH query total_scan_count issue,
+kylin,976f40431f,True,False,Add rat plugin conf,
+kylin,2e0d1a2e9a,True,False,KYLIN-5417 Add streaming custom data parser SDK,"Co-authored-by: Jiale He <jiale.he@kyligence.io>
+"
+kylin,63db1633ed,False,False,[DIRTY] fix check style and UT,
+kylin,5e55b761ea,False,False,KYLIN-5416 ensure at least one worker was registered before dict lock added,
+kylin,881e9617c1,True,False,"[DIRTY] Revert ""[DIRTY] Fix sumLC null val""",
+kylin,15ff1d04cb,False,False,KYLIN-5415 Rename the merge rule parameters to conform open source requirement,
+kylin,b34babb851,True,False,KYLIN-5409 avoid permission denied job retry,
+kylin,454b104d4f,True,False,[DIRTY] Fix sumLC null val,
+kylin,80feb3dfdd,False,False,KYLIN-5411 Move zstd lib checking to check-1700 stage,
+kylin,79b7b13a38,False,False,KYLIN-5413 disable sample data when has no data query permission,
+kylin,090e3a6c7f,False,False,KYLIN-5412 add condition to calcite project merge rule to fix OOM,
+kylin,a3e33dd13c,False,False,KYLIN-5411 Add check-env for zstd native lib loading test,
+kylin,e10de8726f,False,False,"KYLIN-5410 Fix vulnerability, upgrade jackson-databind",
+kylin,417f47fa7a,True,False,KYLIN-5409 avoid permission denied job retry,
+kylin,a1591a7e33,False,False,"[DIRTY] Fix when loading data to second storage is completed first, the segment status is still LOADING, not ONLINE(TIERED STORAGE)",
+kylin,5506681519,False,False,"KYLIN-5408 fix snyk vulnerabilities, upgrade ivy from 2.5.0 to 2.5.1 in spark and exclusion from hive-exec",
+kylin,774ae7d5cc,False,False,KYLIN-5406 add exception catch in AbstractDefaultSchedulerRunner's run,
+kylin,1e1cd474b3,False,False,KYLIN-5309 exclude columns frontend,
+kylin,ee2bfd18a2,True,False,KYLIN-5398 Fix the problem of code override caused by revert,
+kylin,4a971ae091,False,False,KYLIN-5400 fix query distinct aggregation not supported,
+kylin,3c84cd06ba,False,False,support clikchouse jdbc url ext config,"Co-authored-by: chenzhx <chen@apache.io>
+"
+kylin,f2788dee93,False,False,KYLIN-5403 fix potential deadlock of class loading of RoutingRule.java,
+kylin,59a9b46a2c,True,False,KYLIN-5309 propose more flexible runtime join scenarios for Kylin,
+kylin,618c2e37c7,False,False,KYLIN-5402 fix performance of checking computed columns,"1. promote the performance of checking computed columns;
+2. promote the performance of saving model;
+3. resolve the code complexity of ModelService#checkModelMeasures.
+"
+kylin,80ff228502,True,False,KYLIN-5391 Kylin metadata tool for read specific file,
+kylin,1270d6f15e,True,False,KYLIN-5361 modify email notification function and adjust email hard code to config file,
+kylin,92af96e52a,False,False,[DIRTY] upgrade spark version,
+kylin,1a00e9ac57,True,False,KYLIN-5399 refactor core-common,"* fix async query cannot run
+* fix newten-job.jar cannot run
+* add missing dependency
+
+Co-authored-by: qhzhou <qianhao.zhou@kyligence.io>
+"
+kylin,d3ecc5a084,True,False,KYLIN-5398 Flame graph availability fix,
+kylin,60ad2aa86d,True,False,KYLIN-5397 Support sum_lc function,"* Support sum_lc function
+* Remove wrap sum_lc type
+* Remove rewrite logic, and unnecessary check
+* fix part ut
+"
+kylin,4099e3b508,False,False,[DIRTY] upgrade spark version,"Co-authored-by: chenzhx <chen@apache.io>
+"
+kylin,6fbd7b103c,False,False,[DIRTY] check multi partition column in load data,"Co-authored-by: chenzhx <chen@apache.io>
+"
+kylin,a3a709853c,False,False,KYLIN-5396 fix the version of pom in Kylin-it,"* fix the version of pom in Kap-it/Kylin-it
+* fix commons-beanutils version
+"
+kylin,092bbed478,False,False,KYLIN-5353 add UT,
+kylin,ae22f91de9,False,False,KYLIN-5395 sync column comment to dimension name and measure comment (#29499),"* sync column comment to dimension name and measure comment
+* bug fix for special char replace
+
+Co-authored-by: fanfanAlice <18611532909@163.com>
+"
+kylin,4bb90cbab3,True,False,KYLIN-5394 Project-level push-down query does not take effect (jdbc push-down query),"* KYLIN-5394 Project-level push-down query does not take effect (jdbc push-down query)
+* fix UT in gcp: add await time in checkSnapshotSourceTableStatsJsonFile
+
+Co-authored-by: jlf <longfei.jiang@kyligence.io>
+"
+kylin,8ada2027f4,False,False,[DIRTY] fix favorite rules return null,
+kylin,bbcf3df8d7,False,False,KYLIN-5393 fix bug when double quote in pushdown sql,
+kylin,4d3f892b27,True,False,KYLIN-5392 slow query can not cancel,"1. fix some case of slow query can not cancel;
+2. move KapQueryUtil to QueryUtil;
+3. fix some bug of QueryUtil;
+4. move QueryUtil#getKylinConfig to NProjectManager#getProjectConfig;
+"
+kylin,c14359ccd3,False,False,[DIRTY] fix partition snapshot build on spark serverless,
+kylin,a9de3a2a27,False,False,KYLIN-5390 Build segment support for overlap segments,
+kylin,a410bd0c08,False,False,KYLIN-5389 fix duplicate CC when querying,
+kylin,fbee49883d,False,False,[DIRTY] format code,
+kylin,2f6d37c563,False,False,Remove test for RecCandidateTool,
+kylin,f760606ff3,False,False,remove unused profile,
+kylin,236172adec,False,False,KYLIN-5357 fix snyk vulnerabilities,"* KYLIN-5357 upgrade esapi, h2database, spring-security-web
+
+* KYLIN-5357 exclude xalan
+"
+kylin,be5e5fa209,False,False,KYLIN-5356 Backend configuration of users supports the project administrator role,
+kylin,5bca044690,False,False,KYLIN-5349 Support project-level configuration of concurrent task limits,
+kylin,eade3c6e1e,False,False,KYLIN-5348 add server.servlet.encoding.force=true to enable setting UTF-8,
+kylin,7bd187ae0d,False,False,KYLIN-5347 use spark session hadoop config when aws serverless environment on build snapshot for partition table,
+kylin,1edec930c1,True,False,Revert KYLIN-5372 due to this fix cannot override snapshot build scenarios,
+kylin,bda0206639,False,False,KYLIN-5346 add monitor metrics for long running jobs,
+kylin,4af690015c,False,False,KYLIN-5345 remove non existent user/usergroup in recommand advice list,
+kylin,dea257ad3b,False,False,KYLIN-5344 Fix epoch update when epoch checker disabled,
+kylin,f241d43dca,False,False,KYLIN-5343 Add column datatype check when import model,
+kylin,60a2b5b4fa,False,False,KYLIN-5342 upgrade spark version 3.2.0-kylin-4.6.1.0 before Release Candidate,
+kylin,c0290399fc,False,False,KYLIN-5368 Fix when stop ke job on yarn are not be killed for yarn cluster mode,
+kylin,aaa1debe72,False,False,"KYLIN-5369 Fix job is running, the job fails after the KE restart and failure information is displayed for several times",
+kylin,676fdf7691,False,False,KYLIN-5370 DDL operations ignore table name case,
+kylin,2e29cffe56,False,False,KYLIN-5367  fix updata layoutHits error in fusion model,
+kylin,7772a68de1,False,False,minor fix import,
+kylin,42849e9e94,False,False,KYLIN-5385 add bigquery pushdown,"Co-authored-by: fanfanAlice <18611532909@163.com>
+"
+kylin,2dfacf6905,False,False,"KYLIN-5384 fix nativeQueryRealization deserialization failed,fix query timeout when redis connection failed",
+kylin,5733024b94,False,False,KYLIN-5383 remove baseIndex for streaming when update fusion model,
+kylin,651db7f0fe,False,False,KYLIN-5382 Block the agg pushdown when there is a non RexCall in the project,"Co-authored-by: hui.wang <hui.wang@kyligence.io>
+"
+kylin,cd339658bd,False,False,KYLIN-5381 Avoid timeout when cleaning query history by limiting the number of data deleted each time (#29355),"Co-authored-by: hui.wang <hui.wang@kyligence.io>
+"
+kylin,2bcfea7d78,False,False,KYLIN-5380 fix npe when sql filter having null <> 0 (#2057),"* KYLIN-5380 fix npe when sql filter having null <> 0
+
+* minor fix license
+
+Co-authored-by: fanshu.kong <1714585117@qq.com>"
+kylin,2d7070afee,False,False,KYLIN-5375 sql performance enhancement (#2056),"* KYLIN-5375 sql performance enhancement
+
+* minor fix code smell
+
+Co-authored-by: binbin.zheng <binbin.zheng@kyligence.io>"
+kylin,7a287cbbe4,False,False,minor fix pom,
+kylin,db8cb0e902,True,False,KYLIN-5374 support DDL on view,"KYLIN-5374 support DDL on view
+"
+kylin,2f010f808a,False,False,KYLIN-5373 fix user/usergroup display error in project acl,
+kylin,0f81c131fc,True,False,"KYLIN-5372 If the Job occurs permission exception error ,then let the Job failed instead of retry.(#29259)","KYLIN-5372 If the Job occurs permission exception ,then let the Job failed  instead of retry.
+"
+kylin,21d4282c71,True,False,KYLIN-5376 transform OpenAPI datasource-manage fields [table/database] from case sensitive to case insensitive,
+kylin,ea119412aa,False,False,KYLIN-5377 Import models auto load data source tables.,"Co-authored-by: Jiale He <jiale.he@kyligence.io>
+"
+kylin,f7a86ae661,False,False,"KYLIN-5378 Add logs when delete auditlog, to improve the diagnosability","Co-authored-by: Jiale He <jiale.he@kyligence.io>
+"
+kylin,5ef08ffc56,False,False,KYLIN-5379 Disable epoch renew when epoch checker disabled,
+kylin,76d574818f,False,False,KYLIN-5362 Editing agg-groups doesn't produce extra meaningless indexes,"from 38573
+
+Co-authored-by: fanshu.kong <1714585117@qq.com>
+"
+kylin,6cb5d889e7,False,False,KYLIN-5363 Fix the problem of job metadata change when the number of segments in parallel build is too large,"from 7124
+
+Co-authored-by: sibing.zhang <1948879100@qq.com>
+"
+kylin,39f87aa8a7,True,False,fix query NPE of fusion model,"Co-authored-by: binbin.zheng <binbin.zheng@kyligence.io>
+"
+kylin,28f684b6f9,False,False,add connect timeout and ext config from yml,"Co-authored-by: chenzhx <chen@apache.io>
+"
+kylin,03c6a0f4ea,False,False,KYLIN-5364 Support case-insensitive when using table reloading api,"Co-authored-by: Xinglong.Li <xinglong.li@kyligence.io>
+"
+kylin,e23c37715b,False,False,"KYLIN-5365 given an incorrect query queue, check-1700-spark-kystorage.sh prints the detail error message","Co-authored-by: huangsheng <huangshengtx@163.com>
+"
+kylin,cfcf97183e,False,False,KYLIN-5366 Ignore conf/*.template files when upgrade,"from 39225
+
+Co-authored-by: Yinghao Lin <39019287+yhcast0@users.noreply.github.com>
+"
+kylin,b7fff5be2a,False,False,KYLIN-5354 change 'server.max-http-header-size' from 5MB to 32KB,"from 39341
+
+Co-authored-by: Yaguang Jia <jiayaguang@foxmail.com>
+"
+kylin,466263216e,False,False,KYLIN-5353 fix model saving failure when there are CCs of timestampdiff/timestampadd function,"from 39687
+
+Co-authored-by: Dorris Zhang <ruixuan.zhang@kyligence.io>
+"
+kylin,4ab0273f45,False,False,KYLIN-5352 updating healthy model no need set id of the simplified measure,
+kylin,21c31f4556,False,False,KYLIN-5351 minor fix of KYLIN-5333,"Co-authored-by: Hang Jia <754332450@qq.com>
+"
+kylin,01bac4ea3b,False,False,KYLIN-5350 Update spark to 3.2.0-kylin-4.6.1.0-SNAPSHOT to fix high risk vulnerability,"Co-authored-by: huangsheng <huangshengtx@163.com
+"
+kylin,0e83e2291a,False,False,KYLIN-5355  support constant query like `select max(1) from t`,"Co-authored-by: fanshu.kong <1714585117@qq.com>
+"
+kylin,4b859f88c9,False,False,KYLIN-5314 fix bean can not be autowired,
+kylin,d7269e7641,False,False,fix ts query pushdown after force ts,"Co-authored-by: shuai.li <shuai.li@kyligence.io>
+"
+kylin,9501464d6b,False,False,Update,
+kylin,8b571760c1,False,False,fix SparderInitSQLConfTest,
+kylin,66057d5c70,False,False,KYLIN-5279 Modify the default value of null collation to low,
+kylin,cc2b7df1a7,False,False,Update kylin-it,
+kylin,45855c0882,False,False,Add second storage index lock check,
+kylin,ce432fa60c,False,False,KYLIN-5274 Fix sonar,
+kylin,97bf6b8bd5,False,False,KYLIN-5314 Check name conflict before export tds file,
+kylin,a260be2b51,False,False,Fix second storage skipping index status error after rebalance,
+kylin,3bee29fcc3,False,False,KYLIN-5318 Create model API calls fail when CC expressions are the same,
+kylin,a74ac29de0,False,False,KYLIN-5274 Improve performance of getSubstitutor,
+kylin,8138fe481e,False,False,KYLIN-5338 Add verification to the parameters about update password,
+kylin,2ee515cee3,False,False,Fix secondstorage index refresh locked,
+kylin,9ac00fad6c,False,False,KYLIN-5308 Add transaction timeout when epoch renew,
+kylin,b736b25dfc,False,False,Fix secondstorage skipping index job error,
+kylin,30514a328b,False,False,KYLIN-5338 Add verification to the parameters about update password,
+kylin,8e1cfc8b41,False,False,Update,
+kylin,ae851e66eb,False,False,"KYLIN-5335 Collect CC names and expressions on conflict, and adjust CC names",
+kylin,bf49bbb7c7,False,False,Fix second storage ut error,
+kylin,e7842ce0fc,False,False,KYLIN-5334 Add verification to the parameters about post get api/jobs,
+kylin,222d97d801,False,False,Fix second storage secondary index change and not change table,
+kylin,387df71254,False,False,KYLIN-5341 Apply the Hive check tool to all platforms,
+kylin,1174339344,False,False,KYLIN-5333 V2 version api is forward compatible -- Model/CUBE/data source/BUILD API,
+kylin,8251652325,False,False,KYLIN-5332 Query select star expose column from dataflow,
+kylin,b9891b1395,False,False,KYLIN-5331 Fix query behavior of querying incremental build segments when filter condition is always false,
+kylin,9353a978e2,False,False,KYLIN-5330 Fix yarn am container log,
+kylin,6496e014f0,False,False,[KYLIN-5310] adjust code format,
+kylin,ea2efd9e73,False,False,[KYLIN-5310] fix spring session timeout config not work issue when the session store-type is jdbc,
+kylin,21a6b9f7f6,False,False,KYLIN-5326 Fix request parameter json deserializer,
+kylin,c359214319,False,False,KYLIN-5325 Fix the number type conversion problem caused by writing JSON files,
+kylin,fb7f07c680,False,False,Revert Fix QueryHistory Clean,
+kylin,a5875f29c1,True,False,KYLIN-5324 tableindex answer select start,
+kylin,5c8bb01017,False,False,KYLIN-5323 fix segment matched to wrong model,
+kylin,6cba5e6339,True,False,KYLIN-5322 fix select count when out of segment range,
+kylin,294895e4ee,False,False,KYLIN-5320 check and update dataflow lastQueryTime,
+kylin,19232aba8f,True,False,KYLIN-5319 Earlier Init Segment LayoutInfo In FilePruner,
+kylin,2902a64d43,False,False,check project admin permission,
+kylin,8b31539dab,False,False,KYLIN-5318 adjust CC names Adjust dimensions measure and filter condition simultaneously,
+kylin,b55dcac51b,False,False,fix skipping index status wrong when deletenode,
+kylin,a79a9b487d,False,False,KYLIN-5317 Change parameter kylin.metrics.hdfs-periodic-calculation-enabled to default true,
+kylin,13bd871bdf,False,False,skip secondary index while modify column,
+kylin,6836fba580,False,False,KYLIN-5316 fix stackOverflowError when cc colmun name equals dimension name,
+kylin,b04afb32a2,False,False,add second storage index lock check,
+kylin,275d57dea5,True,False,KYLIN-5315 update AutoRefreshSnapshotScheduler afterPropertiesSet,
+kylin,f4f2b21ee8,False,False,KYLIN-5314 check name conflict before export tds file,
+kylin,3937edeaa0,True,False,KYLIN-5313 Support move flat_table from readCluster to writeCluster,
+kylin,59f05cd572,False,False,fix second storage skipping index status error after rebalance,
+kylin,4989854945,False,False,KYLIN-5312 Add verification to the parameters about update password,
+kylin,c583f43324,False,False,KYLIN-5311 Improve performance of getSubstitutor,
+kylin,7cab52b1f0,False,False,fix secondstorage index refresh locked,
+kylin,0408501504,False,False,KYLIN-5308 add transaction timeout when epoch renew,"Co-authored-by: Jiale He <jialehebo55@gmail.com>
+"
+kylin,140f2792b9,False,False,KYLIN-5304 Query cache enable should check both 'KylinConfig' and 'BackdoorToggles',
+kylin,975adaad2b,False,False,KYLIN-5299 fix save basic settings with irrelevant information,
+kylin,ef3ccfa03d,True,False,KYLIN-5297 add jdbc for kylin5 (#2025),"* KYLIN-5297 add jdbc for kylin5
+
+* Minor remove useless codes
+
+* Minor fix codes smell
+
+* Minor fix codes smell"
+kylin,708cce37d2,False,False,Delete .travis.yml,
+kylin,dffb081ed3,False,False,Minor fix related url for kylin5,
+kylin,d9397c6540,True,False,KYLIN-5289 Upgrade all modules (#2014),"* KYLIN-5289 Upgrade all modules
+
+Co-authored-by: Ansel <583796386@qq.com>
+Co-authored-by: Bowen Song <bowen.song@kyligence.io>
+Co-authored-by: ChenLiang <31469905+yabola@users.noreply.github.com>
+Co-authored-by: Cheng Zuo <Cheng.zuo@kyligence.io>
+Co-authored-by: Dorris Zhang <ruixuan.zhang@kyligence.io>
+Co-authored-by: Enwei Jiao <enwei.jiao@kyligence.io>
+Co-authored-by: Enwei Jiao <jiaoew2011@gmail.com>
+Co-authored-by: Guoliang Sun <guoliang.sun@kyligence.io>
+Co-authored-by: Hang Jia <754332450@qq.com>
+Co-authored-by: He Xu <34228960+188xuhe@users.noreply.github.com>
+Co-authored-by: He Xu <he.xu@kyligence.io>
+Co-authored-by: HeXu <he.xu@kyligence.io>
+Co-authored-by: James John <james_hadoop@163.com>
+Co-authored-by: Jiaan Geng <beliefer@163.com>
+Co-authored-by: Jiale He <35652389+JialeHe@users.noreply.github.com>
+Co-authored-by: Jiale He <965374246@qq.com>
+Co-authored-by: Jiale He <jiale.he@kyligence.io>
+Co-authored-by: Jiansong <wjs-0702@163.com>
+Co-authored-by: Jiawei Li <jiawei.li@kyligence.io>
+Co-authored-by: JonTang625 <1005138931@qq.com>
+Co-authored-by: Junqing Cai <caicai121723@163.com>
+Co-authored-by: Kaiqi XUE <51730437+xuekaiqi@users.noreply.github.com>
+Co-authored-by: KmCherry0 <86766775+KmCherry0@users.noreply.github.com>
+Co-authored-by: KmCherry0 <rui.chen@kyligence.io>
+Co-authored-by: Lex Meng <9191288+lexmeng@users.noreply.github.com>
+Co-authored-by: Lex Meng <lex.meng@qq.com>
+Co-authored-by: Lex Meng <liming.meng@kyligence.io>
+Co-authored-by: Liang.Hua <36814772+JacobHua@users.noreply.github.com>
+Co-authored-by: LiuNeng <1398775315@qq.com>
+Co-authored-by: Longfei.jiang <1251489546@qq.com>
+Co-authored-by: Longfei.jiang <longfei.jiang@kyligence.io>
+Co-authored-by: Lu Cao <whucaolu@gmail.com>
+Co-authored-by: Min Xu <57081674+xm-c@users.noreply.github.com>
+Co-authored-by: Mingming Ge <7mming7@gmail.com>
+Co-authored-by: Mingming Ge <mingming.ge@kyligence.io>
+Co-authored-by: Ning Wang <378844395@qq.com>
+Co-authored-by: Ning Wang <patchoulig@qq.com>
+Co-authored-by: Peng Liu <binghan1589@163.com>
+Co-authored-by: Pengfei Zhan <pengfei.zhan@kyligence.io>
+Co-authored-by: Pengfei.Zhan <pengfei.zhan@kyligence.io>
+Co-authored-by: Qian Xia <lauraxiaqian@gmail.com>
+Co-authored-by: Ruixuan Zhang <ruixuan.zhang@Ruixuan-ZhangdeMacBook-Pro.local>
+Co-authored-by: Ruixuan Zhang <ruixuan.zhang@kyligence.io>
+Co-authored-by: Sheng Huang <sheng.huang@ShengHuangdeMacBook-Pro.local>
+Co-authored-by: Shuai li <loneylee@live.cn>
+Co-authored-by: Shuailei.li <zyfxgary@hotmail.com>
+Co-authored-by: SibingZhang <74443791+SibingZhang@users.noreply.github.com>
+Co-authored-by: Tengting Xu <34978943+Mukvin@users.noreply.github.com>
+Co-authored-by: Wang Hui <wanda1416@users.noreply.github.com>
+Co-authored-by: XiaoxiangYu <xxyu@apache.org>
+Co-authored-by: XuHe <xuhe93@126.com>
+Co-authored-by: XuLong-Ma <86638753+XuLong-Ma@users.noreply.github.com>
+Co-authored-by: Xuecheng Shan <shanxuecheng@gmail.com>
+Co-authored-by: Yaguang Jia <jiayaguang@foxmail.com>
+Co-authored-by: Yaqian Zhang <598593183@qq.com>
+Co-authored-by: Yi <42195839+839224346@users.noreply.github.com>
+Co-authored-by: Yifan Zhang <event.dimlas@gmail.com>
+Co-authored-by: Yinghao Lin <39019287+yhcast0@users.noreply.github.com>
+Co-authored-by: Yinghao Lin <yinghao.lin@kyligence.io>
+Co-authored-by: Yong Zhao <yong.zhao@kyligence.io>
+Co-authored-by: Yu Gan <gyustorm@gmail.com>
+Co-authored-by: Yu Gan <yu.gan@kyligence.io>
+Co-authored-by: Zhimin Wu <596361258@qq.com>
+Co-authored-by: Zhiting Guo <35057824+frearb@users.noreply.github.com>
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+Co-authored-by: Zhixiong Chen <chen@apache.org>
+Co-authored-by: biaobiao.sun <1319027852@qq.com>
+Co-authored-by: binbin zheng <binbin.zheng@kyligence.io>
+Co-authored-by: binbin.zheng <binbin.zheng@kyligence.io>
+Co-authored-by: chen meixiu <38934282+mirabelle1211@users.noreply.github.com>
+Co-authored-by: chenhonggao <40242888+chenhonggao@users.noreply.github.com>
+Co-authored-by: chenhonggao <416742651@qq.com>
+Co-authored-by: chenliang.lu <31469905+yabola@users.noreply.github.com>
+Co-authored-by: fanfanAlice <41991994+fanfanAlice@users.noreply.github.com>
+Co-authored-by: fanshu.kong <1714585117@qq.com>
+Co-authored-by: fenghuang <8199608+huangfeng1993@users.noreply.github.com>
+Co-authored-by: honggao.chen <honggao.chen@KyligencedeMacBook-Pro.local>
+Co-authored-by: huangsheng <huangshengtx@163.com>
+Co-authored-by: hui.wang <hui.wang@kyligence.io>
+Co-authored-by: jiale.he <jiale.he@kyligennce.io>
+Co-authored-by: jlf <1251489546@qq.com>
+Co-authored-by: jlf <longfei.jiang@kyligence.io>
+Co-authored-by: junqing.cai <junqing.cai@kyligence.io>
+Co-authored-by: kai guo <kai.guo@kyligence.io>
+Co-authored-by: liang.hua <liang.hua@kyligence.io>
+Co-authored-by: limdeng <1429020120@qq.com>
+Co-authored-by: limdeng <42972202+limdeng@users.noreply.github.com>
+Co-authored-by: lina.liu <liulinuo@yeah.net>
+Co-authored-by: lionelcao <whucaolu@gmail.com>
+Co-authored-by: lixiang <447399170@qq.com>
+Co-authored-by: loneylee <loneylee@live.cn>
+Co-authored-by: longfei.jiang <longfei.jiang@kyligence.io>
+Co-authored-by: luoping.zhang <luoping.zhang@kyligence.io>
+Co-authored-by: lxian2shell <li.xian@kyligence.io>
+Co-authored-by: lxian2shell <lxian2shell@gmail.com>
+Co-authored-by: michael1589 <binghan1589@163.com>
+Co-authored-by: qianhao.zhou <z.qianhao@gmail.com>
+Co-authored-by: sheng.huang <huangshengtx@163.com>
+Co-authored-by: sibingzhang <74443791+sibingzhang@users.noreply.github.com>
+Co-authored-by: songzhxlh-max <59271430+songzhxlh-max@users.noreply.github.com>
+Co-authored-by: wei.chen <46709183+CoolAllen@users.noreply.github.com>
+Co-authored-by: wxiuz <475591638@qq.com>
+Co-authored-by: xiang.li <447399170@qq.com>
+Co-authored-by: xifeng yang <12961802+xifeng@users.noreply.github.com>
+Co-authored-by: xifeng yang <xifeng.yang@hotmail.com>
+Co-authored-by: xm-c <2211821383@qq.com>
+Co-authored-by: xm-c <57081674+xm-c@users.noreply.github.com>
+Co-authored-by: xuekaiqi <kaiqi.xue@qq.com>
+Co-authored-by: yhcast0 <39019287+yhcast0@users.noreply.github.com>
+Co-authored-by: yihua.wu <yihua.wu@kyligence.io>
+Co-authored-by: yihuawu1986 <59810358+yihuawu1986@users.noreply.github.com>
+Co-authored-by: yongheng.liu <56812134+liuyonghengheng@users.noreply.github.com>
+Co-authored-by: yongheng.liu <liuyonghengheng@gmail.com>
+Co-authored-by: yuanchao <willis.chen23@gmail.com>
+Co-authored-by: zhaong <2459636182@qq.com>
+Co-authored-by: zuoc <cheng.zuo@kyligence>
+
+* KYLIN-5289 [FOLLOWUP] Rename partial packages to org.apache.kylin & fix license header
+
+* KYLIN-5289 [FOLLOWUP] Remove unused code name
+
+Co-authored-by: Ansel <583796386@qq.com>
+Co-authored-by: Bowen Song <bowen.song@kyligence.io>
+Co-authored-by: ChenLiang <31469905+yabola@users.noreply.github.com>
+Co-authored-by: Cheng Zuo <Cheng.zuo@kyligence.io>
+Co-authored-by: Dorris Zhang <ruixuan.zhang@kyligence.io>
+Co-authored-by: Enwei Jiao <enwei.jiao@kyligence.io>
+Co-authored-by: Enwei Jiao <jiaoew2011@gmail.com>
+Co-authored-by: Guoliang Sun <guoliang.sun@kyligence.io>
+Co-authored-by: Hang Jia <754332450@qq.com>
+Co-authored-by: He Xu <34228960+188xuhe@users.noreply.github.com>
+Co-authored-by: He Xu <he.xu@kyligence.io>
+Co-authored-by: James John <james_hadoop@163.com>
+Co-authored-by: Jiaan Geng <beliefer@163.com>
+Co-authored-by: Jiale He <35652389+JialeHe@users.noreply.github.com>
+Co-authored-by: Jiale He <965374246@qq.com>
+Co-authored-by: Jiale He <jiale.he@kyligence.io>
+Co-authored-by: Jiansong <wjs-0702@163.com>
+Co-authored-by: Jiawei Li <jiawei.li@kyligence.io>
+Co-authored-by: JonTang625 <1005138931@qq.com>
+Co-authored-by: Junqing Cai <caicai121723@163.com>
+Co-authored-by: Kaiqi XUE <51730437+xuekaiqi@users.noreply.github.com>
+Co-authored-by: KmCherry0 <86766775+KmCherry0@users.noreply.github.com>
+Co-authored-by: KmCherry0 <rui.chen@kyligence.io>
+Co-authored-by: Lex Meng <9191288+lexmeng@users.noreply.github.com>
+Co-authored-by: Lex Meng <lex.meng@qq.com>
+Co-authored-by: Lex Meng <liming.meng@kyligence.io>
+Co-authored-by: Liang.Hua <36814772+JacobHua@users.noreply.github.com>
+Co-authored-by: LiuNeng <1398775315@qq.com>
+Co-authored-by: Longfei.jiang <1251489546@qq.com>
+Co-authored-by: Longfei.jiang <longfei.jiang@kyligence.io>
+Co-authored-by: Lu Cao <whucaolu@gmail.com>
+Co-authored-by: Min Xu <57081674+xm-c@users.noreply.github.com>
+Co-authored-by: Mingming Ge <7mming7@gmail.com>
+Co-authored-by: Mingming Ge <mingming.ge@kyligence.io>
+Co-authored-by: Ning Wang <378844395@qq.com>
+Co-authored-by: Ning Wang <patchoulig@qq.com>
+Co-authored-by: Peng Liu <binghan1589@163.com>
+Co-authored-by: Pengfei Zhan <pengfei.zhan@kyligence.io>
+Co-authored-by: Qian Xia <lauraxiaqian@gmail.com>
+Co-authored-by: Ruixuan Zhang <ruixuan.zhang@Ruixuan-ZhangdeMacBook-Pro.local>
+Co-authored-by: Sheng Huang <sheng.huang@ShengHuangdeMacBook-Pro.local>
+Co-authored-by: Shuai li <loneylee@live.cn>
+Co-authored-by: Shuailei.li <zyfxgary@hotmail.com>
+Co-authored-by: SibingZhang <74443791+SibingZhang@users.noreply.github.com>
+Co-authored-by: Tengting Xu <34978943+Mukvin@users.noreply.github.com>
+Co-authored-by: Wang Hui <wanda1416@users.noreply.github.com>
+Co-authored-by: XiaoxiangYu <xxyu@apache.org>
+Co-authored-by: XuHe <xuhe93@126.com>
+Co-authored-by: XuLong-Ma <86638753+XuLong-Ma@users.noreply.github.com>
+Co-authored-by: Xuecheng Shan <shanxuecheng@gmail.com>
+Co-authored-by: Yaguang Jia <jiayaguang@foxmail.com>
+Co-authored-by: Yaqian Zhang <598593183@qq.com>
+Co-authored-by: Yi <42195839+839224346@users.noreply.github.com>
+Co-authored-by: Yifan Zhang <event.dimlas@gmail.com>
+Co-authored-by: Yong Zhao <yong.zhao@kyligence.io>
+Co-authored-by: Yu Gan <gyustorm@gmail.com>
+Co-authored-by: Yu Gan <yu.gan@kyligence.io>
+Co-authored-by: Zhimin Wu <596361258@qq.com>
+Co-authored-by: Zhiting Guo <35057824+frearb@users.noreply.github.com>
+Co-authored-by: Zhiting Guo <zhiting.guo@kyligence.io>
+Co-authored-by: Zhixiong Chen <chen@apache.org>
+Co-authored-by: biaobiao.sun <1319027852@qq.com>
+Co-authored-by: binbin zheng <binbin.zheng@kyligence.io>
+Co-authored-by: chen meixiu <38934282+mirabelle1211@users.noreply.github.com>
+Co-authored-by: chenhonggao <40242888+chenhonggao@users.noreply.github.com>
+Co-authored-by: chenhonggao <416742651@qq.com>
+Co-authored-by: fanfanAlice <41991994+fanfanAlice@users.noreply.github.com>
+Co-authored-by: fanshu.kong <1714585117@qq.com>
+Co-authored-by: fenghuang <8199608+huangfeng1993@users.noreply.github.com>
+Co-authored-by: honggao.chen <honggao.chen@KyligencedeMacBook-Pro.local>
+Co-authored-by: huangsheng <huangshengtx@163.com>
+Co-authored-by: hui.wang <hui.wang@kyligence.io>
+Co-authored-by: jiale.he <jiale.he@kyligennce.io>
+Co-authored-by: junqing.cai <junqing.cai@kyligence.io>
+Co-authored-by: kai guo <kai.guo@kyligence.io>
+Co-authored-by: liang.hua <liang.hua@kyligence.io>
+Co-authored-by: limdeng <1429020120@qq.com>
+Co-authored-by: limdeng <42972202+limdeng@users.noreply.github.com>
+Co-authored-by: lina.liu <liulinuo@yeah.net>
+Co-authored-by: lixiang <447399170@qq.com>
+Co-authored-by: luoping.zhang <luoping.zhang@kyligence.io>
+Co-authored-by: lxian2shell <li.xian@kyligence.io>
+Co-authored-by: lxian2shell <lxian2shell@gmail.com>
+Co-authored-by: qianhao.zhou <z.qianhao@gmail.com>
+Co-authored-by: songzhxlh-max <59271430+songzhxlh-max@users.noreply.github.com>
+Co-authored-by: wei.chen <46709183+CoolAllen@users.noreply.github.com>
+Co-authored-by: wxiuz <475591638@qq.com>
+Co-authored-by: xifeng yang <12961802+xifeng@users.noreply.github.com>
+Co-authored-by: xifeng yang <xifeng.yang@hotmail.com>
+Co-authored-by: xm-c <2211821383@qq.com>
+Co-authored-by: xuekaiqi <kaiqi.xue@qq.com>
+Co-authored-by: yihua.wu <yihua.wu@kyligence.io>
+Co-authored-by: yihuawu1986 <59810358+yihuawu1986@users.noreply.github.com>
+Co-authored-by: yongheng.liu <56812134+liuyonghengheng@users.noreply.github.com>
+Co-authored-by: yongheng.liu <liuyonghengheng@gmail.com>
+Co-authored-by: yuanchao <willis.chen23@gmail.com>
+Co-authored-by: zhaong <2459636182@qq.com>
+Co-authored-by: zuoc <cheng.zuo@kyligence>"
+kylin,1fa73daee7,False,False,KYLIN-5279 Add default null collation configuration with CalciteExtrasProperties for Kylin5.0  (#2001),"* KYLIN-5279 Default null collation for Kylin5.0 sqls should be null-last for ASC order and null-first for DESC order.
+
+* KYLIN-5279 add a config for default null collation for Kylin5.0.
+
+* reuse KylinConfigBase#getCalciteExtrasProperties for get default null collation."
+kylin,7463ae195f,False,False,[KYLIN-5288] set sampling button 'off' by default,
+kylin,ab1f17f1e6,True,False,Refine patch from KYLIN-5256 (#1999),"* Revert ""Kylin 5256 Add a cache for the system property get by the optional config in KylinConfigBase (#1969)""
+
+This reverts commit ce5c40393a73664344a9275e9f31af4722d651f7.
+
+* KYLIN-5256 Improve performance of System.getProperty
+
+* Fix UT
+
+* Fix import
+
+Co-authored-by: zhennzhang <zhennzhang@ebay.com>"
+kylin,88b5a43813,False,False,KYLIN-5274 Improve performance of getSubstitutor,
+kylin,ce5c40393a,False,False,Kylin 5256 Add a cache for the system property get by the optional config in KylinConfigBase (#1969),"* KYLIN-5256 Add a cache for the system property get by the optional config in KylinConfigBase limitation during loading properties to Kylin config.
+
+* KYLIN-5256 Add ICachedExternalConfigLoader.
+
+* KYLIN-5256 Fix UT
+
+* Revert ""KYLIN-5256 Add ICachedExternalConfigLoader.""
+
+This reverts commit 3231653d
+
+* KYLIN-5256 Fix UT
+
+* KYLIN-5256 Fix UT"
+kylin,fd6fe0b603,False,False,Add TPC-DS tables,
+kylin,259d0ca533,True,False,KYLIN-5269 add local debug mode for kylin5 (#1982),"* KYLIN-5269 add local debug mode for kylin5
+
+* KYLIN-5266 minor fix ut
+
+* KYLIN-5269 minor fix
+
+* KYLIN-5269 minor fix"
+kylin,e18c3b6404,False,False,KYLIN-5266 add docker image for kylin5,
+kylin,71a527aa1f,False,False,Minor fix package.sh for download spark/influxdb/grafana,
+kylin,fea3daf829,False,False,Fix IDEA run configuration,
+kylin,2e294b5eea,True,False,KYLIN-5249 add node status notification on web ui,"* Minor fix email notification
+
+* KYLIN-5249 add node status notification on web ui"
+kylin,9c8484bcc7,False,False,Refine release.sh,
+kylin,f4f6ff01b0,False,False,KYLIN-5233 How to debug in IDE,"- Previous IDEA run configuration require Spring Boot plugin, which is not free
+- Fix port in docker-compose.yml etc.
+"
+kylin,59a31fef97,True,False,KYLIN-5244 provide grafana and influxdb,
+kylin,0a85d6f528,False,False,KYLIN-5240 fix sort by duration in jobs list,
+kylin,f2a2b45d23,False,False,KYLIN-5241 fix import models,
+kylin,8e055081e7,False,False,KYLIN-5241 fix import models,
+kylin,e127769047,False,False,KYLIN-5239 fix add configuration in advanced setting page,
+kylin,b2781a7076,False,False,KYLIN-5229 Use Hashmap in PropertiesDelegate other than Properties,
+kylin,6076dcdf4a,False,False,KYLIN-5221 Move document to kylin5_doc branch,
+kylin,b24d97c64f,True,False,KYLIN-5234 support Kylin 5.0 on hadoop 3.2.1,
+kylin,cfc55f348b,False,False,KYLIN-5232 fix checkstyle,
+kylin,bb2772794f,False,False,KYLIN-5228 Fixed length limitation during loading properties to Kylin config.,
+kylin,06ba9dc5d6,True,False,KYLIN-5225 fix wrong name and classpath in shell in kylin5.0 (#1933),"* [Kylin-5225] Fix wrong name and classpath in shell in kylin5.0
+
+* Kylin-5225 remove useless shell upgrade.sh."
+kylin,d36dde30ff,False,False,"KYLIN-5221, manage the sidebar in manual",
+kylin,d13bdcb6ad,False,False,"KYLIN-5217, fix sonar coverage",
+kylin,5ae47e18d5,False,False,KYLIN-5221 Create document based on docusaurus,
+kylin,5525062554,False,False,KYLIN-5221 Create document based on docusaurus,
+kylin,d8974e8525,False,False,KYLIN-5217 Create a initial commit,
+kylin,aa462c78fe,False,False,KYLIN-5217 Create a initial commit,
+kylin,c8d73369e4,False,False,KYLIN-5217 Create a initial commit,
+kylin,205bf2c50f,False,False,KYLIN-5217 Create a initial commit,
+kylin,0ba6b860bf,True,False,KYLIN-5217 Create a initial commit with build engine,
+kylin,b3e8d18a59,True,False,KYLIN-5217 Create a initial commit,
+kylin,ff838aec66,False,False,KYLIN-5217 Create a initial commit,
+kylin,d3c72fbe33,False,False,KYLIN-5217 Create a initial commit,
+kylin,555358303a,False,False,KYLIN-5217 Create a initial commit,
+kylin,605b4f52ec,False,False,KYLIN-5217 Create a initial commit,
+kylin,cfe3b8e06b,True,False,"KYLIN-5217, fix ut in kylin-engine-spark module",
+kylin,8399ea7c3e,False,False,"KYLIN-5217, fix ut in SparkSourceServiceTest",
+kylin,f402261ade,False,False,"KYLIN-5217, fix scripts for package",
+kylin,f6bf51a2c2,False,False,KYLIN-5217 Add code formatter files,"https://kylin.apache.org/coding_naming_convention.html
+"
+kylin,10791186d3,False,False,KYLIN-5217 Fix UT failure,
+kylin,4502ba8ae6,True,False,KYLIN-5217 Fix UT failure,"- Failed tests are listed in https://github.com/apache/kylin/pull/1904
+- Add scripts for running unit testing
+- remove useless source code
+"
+kylin,6d03e21244,False,False,"KYLIN-5217, fix ut in kylin-modeling-service module",
+kylin,b6891750a5,True,False,"KYLIN-5223 Create a ""Integration Test"" module","create a empty maven module
+upload sql and meta files
+"
+kylin,9066b89d3e,False,False,KYLIN-5223 simple travis ci,
+kylin,da6be7fccf,False,False,"KYLIN-5217, fix ut in kylin-query module",
+kylin,8509f15c84,False,False,KYLIN-5217 Fix init commit (#1905),"* Remove postgresql rpm
+
+* Fix spark log path issue
+
+Co-authored-by: yangzhong <yangzhong@ebay.com>"
+kylin,21ec2f4f4d,True,False,"KYLIN-5218, remove wrong license header",
+kylin,375f0e1fa3,True,False,KYLIN-5217 Remove meaningless comment and upgrade maven dependency,"- Don't need to initialize distributed lock when running in local mode
+- Add one mode of spring.profiles.active, dev,reuse, to reuse metadata stored in local file system
+- Update dependency version for the integration of DataFusion
+- Make QueryEngine for SparderQueryPlanExec configurable
+
+Co-authored-by: yangzhong <yangzhong@ebay.com>
+"
+kylin,edab8698b6,True,False,KYLIN-5217 Upgrade metadata and engine,"codebase of Kylin 5.0
+
+Co-authored-by: xm-c <57081674+xm-c@users.noreply.github.com>
+Co-authored-by: Qian Xia <lauraxiaqian@gmail.com>
+Co-authored-by: Pengfei Zhan <pengfei.zhan@kyligence.io>
+Co-authored-by: lxian2shell <lxian2shell@gmail.com>
+Co-authored-by: bingfeng.guo <546745169@qq.com>
+Co-authored-by: fenghuang <8199608+huangfeng1993@users.noreply.github.com>
+Co-authored-by: Zhixiong Chen <chen@apache.org>
+Co-authored-by: Enwei Jiao <enwei.jiao@kyligence.io>
+Co-authored-by: Junqing Cai <caicai121723@163.com>
+Co-authored-by: WeiHong Lou <weihong.lou@kyligence.io>
+Co-authored-by: jlf <1251489546@qq.com>
+Co-authored-by: xifengyang <xifeng.yang@kyligence.io>
+Co-authored-by: qiangsheng.ye <qiangsheng.ye@kyligence.io>
+Co-authored-by: Yu Gan <gyustorm@gmail.com>
+Co-authored-by: chenliang.lu <31469905+yabola@users.noreply.github.com>
+Co-authored-by: Zhiyu Zeng <leo.zhiyu.zeng@gmail.com>
+Co-authored-by: mingxiang.zhao <mzhao757@gmail.com>
+Co-authored-by: yang zhang <841643923@qq.com>
+Co-authored-by: JiaZhi Zhou <jiazhi.zhou@kyligence.io>
+Co-authored-by: Zhiyu Zeng <zhiyu.zeng@kyligence.io>
+Co-authored-by: ChunYan Huang <qingyanxiaonian@163.com>
+Co-authored-by: Rongchuan Jin <woyumen4597@gmail.com>
+Co-authored-by: wangrupeng <wangrupeng@live.cn>
+Co-authored-by: Mingming Ge <mingming.ge@kyligence.io>
+Co-authored-by: xinbei <xinbei.fu.gr@dartmouth.edu>
+Co-authored-by: ffbh <2529026882@qq.com>
+Co-authored-by: Hao Cheng <hao.cheng@kyligence.io>
+Co-authored-by: luoping.zhang <luoping.zhang@kyligence.io>
+Co-authored-by: binbin.zheng(郑斌斌) <binbin.zheng@kyligence.io>
+Co-authored-by: xifeng yang <xifeng.yang@hotmail.com>
+Co-authored-by: xifeng yang <12961802+xifeng@users.noreply.github.com>
+Co-authored-by: Shuai li <loneylee@live.cn>
+Co-authored-by: Liang.Hua <36814772+JacobHua@users.noreply.github.com>
+Co-authored-by: Jiawei Li <jiawei.li@kyligence.io>
+Co-authored-by: songzhxlh-max <59271430+songzhxlh-max@users.noreply.github.com>
+Co-authored-by: chang.chen <chang.chen@kylingence.io>
+Co-authored-by: Min Xu <57081674+xm-c@users.noreply.github.com>
+Co-authored-by: LiuNeng <1398775315@qq.com>
+Co-authored-by: zheniantoushipashi <sunbiaobiaooo@gmail.com>
+Co-authored-by: zhoujiazhi <2529026882@qq.com>
+Co-authored-by: XuLong-Ma <86638753+XuLong-Ma@users.noreply.github.com>
+Co-authored-by: Ning Wang <patchoulig@qq.com>
+Co-authored-by: Lu Cao <whucaolu@gmail.com>
+Co-authored-by: fanshu.kong <1714585117@qq.com>
+Co-authored-by: xuejunnan <779730218@qq.com>
+Co-authored-by: Yi <42195839+839224346@users.noreply.github.com>
+Co-authored-by: Pan Wang <15106588+wangpanCN@users.noreply.github.com>
+Co-authored-by: shaoxiong.zhan <shaoxiong.zhan@kyligence.io>
+Co-authored-by: jiale.he <jiale.he@kyligennce.io>
+Co-authored-by: binbin zheng <binbin.zheng@kyligence.io>
+"

@@ -1,0 +1,2579 @@
+repo,hash,mplc,ai,subject,body
+ambari,2562aea8d2,False,False,AMBARI-26683: Send bytes from PingPortListener so the listener survives on Python 3 (#4267),"conn.send(""OK"") raises TypeError on Python 3, the handler logs it and
+calls sys.exit(1), so the ping listener thread ends on its first
+connection and the port stops answering."
+ambari,8464d9261c,False,False,AMBARI-26682: Fix View creation with Jetty 12 and Java 17 (#4265),"* AMBARI-26682: Fix View creation with Jetty 12 and Java 17
+
+* AMBARI-26682: Verify session cookie behavior with real handlers"
+ambari,445e0bc4c4,False,False,AMBARI-26540: Localize background operations overview (#4266),"* AMBARI-26540: Localize background operations overview
+
+* AMBARI-26540: Fix Chinese translation key parity
+
+---------
+
+Co-authored-by: chen1637301540 <51191962+chen1637301540@users.noreply.github.com>"
+ambari,76821c6f1e,True,False,AMBARI-26675: Fix typos in source code comments (#4259),"* AMBARI-26675: Fix typos in source code comments
+
+* Retrigger CI
+
+* AMBARI-26675: Update expected fixture hash in TestResourceFilesKeeper"
+ambari,77de245d17,False,False,AMBARI-26673: Fix typos in StackAdvisorCommand javadoc (#4258),
+ambari,2ff0c4f8ea,False,False,AMBARI-26678: Refresh agent configs of hosts that gain new components (#4262),"Since AMBARI-26614, saving configs pushes agent configs only to hosts that
+already run a component depending on, or owned by the service of, a changed
+config type. A new service's configs are saved before its host components
+exist, so no host was updated. Creating the host components did not push
+configs either, and the following INSTALL ran with the agent's old configs.
+For a new Ranger it failed with ""Configuration parameter 'admin-properties'
+was not found in configurations dictionary!"". Re-registering the agent did
+not help because the server's per-host config state was stale too.
+
+createHostComponents now recomputes and pushes the agent configs of every host
+that received a component, once per host per cluster. Hosts whose configs are
+already current receive no update. This also covers Add Component, Add Host,
+and moving a master onto a host that missed earlier config changes for that
+service. A failed refresh is reported as an error, not ignored.
+
+Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>"
+ambari,f6ff71f01c,False,False,"AMBARI-26679 : Bulk ""Recover Hosts"" via Filtered Hosts with a component/service filter bypasses the recoverable-state check and reinstalls only the filtered component (#4263)","* AMBARI-26679 : Bulk ""Recover Hosts"" via Filtered Hosts with a component/service filter bypasses the recoverable-state check and reinstalls only the filtered component
+
+* AMBARI-26679: Address review feedback on bulk Recover Hosts fix
+
+Reword the refetch comment to state it always runs for every selection
+mode, not only when a filter is active, matching the actual code path.
+
+Strengthen tests to assert the refetch request itself (Hosts/host_name.in
+only, no component/service filter) instead of only that it was called,
+add a case covering the other half of the original bug where the
+unfiltered refetch reveals an additional recoverable component that must
+also be reinstalled, and add a case for a failed refetch."
+ambari,5228d58356,False,False,AMBARI-26669: Saving a non-default config group overwrites a config group of a dependent service (#4251),"When saving a non-default config group of a service which has dependent services
+(e.g. SPARK -> YARN), ambari-web also saves the config group of the dependent service
+picked by setDependentConfigGroups. The picked group is overwritten with the overrides
+of all config groups of the dependent service.
+
+- ConfigsSaverMixin#getConfigsForGroup concatenates the overrides of every config group
+  without filtering by group. It is a regression since AMBARI-10324, which started
+  loading all config groups of dependent services.
+- An override of a property which is not saved in the default group is created without
+  isFinal/savedIsFinal in MainServiceInfoConfigsController#addOverrides. Since
+  savedIsFinal is null and isFinal is false, isOverriddenConfigsModified() always
+  returns true and the group is saved even though nothing has changed."
+ambari,e8046d8edd,True,False,AMBARI-26672: Fix typos in user-facing UI text and log messages (#4255),"* AMBARI-26672: Fix typos in user-facing UI text and log messages
+
+Co-authored-by: Manish M Pillai <manish.pillai@ksolves.com>
+
+* AMBARI-26672: Retrigger CI
+
+---------
+
+Co-authored-by: Arvind Kandpal <arvind.kandpal@ksolves.com>"
+ambari,2c5b362d3a,True,False,AMBARI-26671: Fix native and management pack cluster installation and startup (#4253),"* AMBARI-26671: Fix installer configuration validation
+
+* AMBARI-26671: Fix registered-version cluster installation
+
+* AMBARI-26671: Fix initial config and service check ordering"
+ambari,b1e59c7a42,False,False,AMBARI-24045: Add built-in periodic LDAP sync (#4225),"* AMBARI-24045: Add built-in periodic LDAP sync
+
+Scheduling sync-ldap from cron requires storing Ambari admin credentials,
+which is not acceptable in audited environments.
+
+Add LdapSyncScheduler, an @AmbariService that runs the sync in-process on
+a fixed delay. It calls AmbariManagementController.synchronizeLdapUsers-
+AndGroups() directly, the same method the sync-ldap CLI and the
+ldap_sync_events endpoint use, so no credentials are needed and the sync
+logic is not duplicated.
+
+Disabled by default. New ambari.properties settings:
+
+  ldap.sync.auto.enabled=false
+  ldap.sync.auto.interval.minutes=60
+  ldap.sync.auto.type=existing
+  ldap.sync.auto.initial.delay.minutes=5
+  ldap.sync.auto.post.process.existing.users=false
+
+Invalid values fall back to defaults, and sync failures are logged and
+retried on the next tick.
+
+* AMBARI-24045: Retrigger CI"
+ambari,c7bc49813b,False,False,AMBARI-26668: Fix typos in Ambari documentation (#4244),Co-authored-by: Manish M Pillai <manish.pillai@ksolves.com>
+ambari,11fbf39f1e,False,False,AMBARI-26665: Oracle DDL script uses unsupported BIGINT data type (#4233),Co-authored-by: Arvind Kandpal <arvind.kandpal@ksolves.com>
+ambari,e38d821bae,False,False,AMBARI-26670: Ambari Web React: saving a config group fails when another service has a config group with the same name (#4252),"Config group names are unique only within a service, but
+useConfigSaver#getConfigsForGroup collects overrides by group name across all services.
+If another service has a config group with the same name, its overrides are included in
+the request and the server rejects it. Collect overrides of the current service only."
+ambari,bfcdf10f28,True,False,"AMBARI-26663: Add HTTP management pack lifecycle, scoped activation, and mpackstore service selection (#4235)","* AMBARI-26663: Persist versioned management pack lifecycle records
+
+* AMBARI-26663: Add deterministic mpack authoring and HTTP client
+
+* AMBARI-26663: Implement scoped management pack lifecycle and resource delivery
+
+* AMBARI-26663: Pin Agent resources and repair service account cache access
+
+* AMBARI-26663: Render declared service components and custom commands
+
+* AMBARI-26663: Add mpack management and deployment selection UI
+
+* AMBARI-26663: Record Rocky acceptance checkpoint and remaining validation
+
+* AMBARI-26663: Preserve mpack plans across restarts and validate HTTP boundaries
+
+* AMBARI-26663: Repair mpack recovery and completed deployment handoff
+
+* AMBARI-26663: Reject archive directory payloads and ambiguous entry types
+
+* AMBARI-26663: Keep expected session probes out of global error toasts
+
+* AMBARI-26663: Record Rocky validation results and remaining acceptance gaps
+
+* AMBARI-26663: Keep imported service navigation usable on mobile
+
+* AMBARI-26663: Refresh command ordering and config ownership after mpack activation
+
+* AMBARI-26663: Show imported service components and unthemed configuration fields
+
+* AMBARI-26663: Keep native config editors usable after definition updates
+
+* AMBARI-26663: Preserve complete content values in blueprint processing
+
+* AMBARI-26663: Migrate native properties to editable configuration content
+
+* AMBARI-26663: Hide empty Advanced tabs for complete file editors
+
+* AMBARI-26663: Add console themes and workspace return navigation
+
+* AMBARI-26663: Improve monitoring queries and managed target visibility
+
+* AMBARI-26663: Group management pack services and package versions
+
+* AMBARI-26663: Guard Trino updates until the native model is available
+
+* AMBARI-26663: Render compact accessible host alert badges
+
+* AMBARI-26663: Record console and monitoring acceptance evidence
+
+* AMBARI-26663: Account for IBM Plex font license in RAT
+
+* AMBARI-26663: Keep legacy Server paths compatible with mpack lifecycle
+
+* AMBARI-26663: Document management pack HTTP operations
+
+* AMBARI-26663: Normalize Server imports for Checkstyle
+
+* AMBARI-26663: Use explicit imports in focused Server tests
+
+* AMBARI-26663: Use JVM deadlock detection in concurrent tests
+
+* AMBARI-26663: Keep Hive checks on the intended Beeline endpoint
+
+* AMBARI-26663: Avoid duplicate cluster draft autosaves
+
+* AMBARI-26663: Preserve Hive Java runtime for HCatalog check
+
+* AMBARI-26663: Wait for config save availability in theme regression test"
+ambari,dcf96cf731,False,False,AMBARI-26667: Fix numeric signal argument when terminating a process tree (#4241),
+ambari,e09e62b367,False,False,AMBARI-26628: Align recursive chmod behavior for root and non-root agents (#4245),
+ambari,883fb84432,False,False,AMBARI-26666: Support bulk Recover Hosts action from the Hosts List page in Ambari Web (React) (#4239),"Add a Recover Hosts entry to the Hosts List bulk Actions menu. Selected,
+filtered, or all hosts are checked with the single-host Recover Host rule
+(every component INSTALLED, INSTALL_FAILED, or INIT); ineligible hosts are
+skipped and listed with the blocking components. Eligible hosts are
+submitted as one request schedule that moves every host to INIT, then to
+INSTALLED, then regenerates keytabs once on Kerberos clusters. A single
+host produces the same batch as single-host Recover Host."
+ambari,a01b6745cf,True,False,AMBARI-26662: Fix HDFS NameNode/ZKFC summary labels and incorrect federation detection (#4223),
+ambari,fc07b5cb87,False,False,AMBARI-26661. Refresh telemetry assignments on component state transitions (#4222),"TelemetryHolder only refreshes a host's telemetry assignment in response to
+ServiceComponentInstalledEvent, which ServiceComponentHostImpl publishes from
+its constructor while the host component row is first persisted with desired
+state INIT. TelemetryAssignmentCompiler skips any component that is not in an
+installed state - and INIT is not one of them - so the assignment compiled at
+that moment never contains component targets.
+
+Nothing recompiles it on the normal install/start path either: handleEvent(),
+which processes the real state transitions, refreshes HostLevelParamsHolder but
+never TelemetryHolder. A freshly installed cluster therefore gets no VMAGENT
+component scrape targets until an unrelated cluster config change or an
+ambari-server restart forces a recompile.
+
+Refresh TelemetryHolder from handleEvent(), in the same block that already
+publishes HostComponentsUpdateEvent on a real status change. TelemetryHolder
+.getCurrentData(Long) is widened from protected to public so it is callable
+from there, matching how HostLevelParamsHolder already exposes it.
+
+Adds two tests:
+- TelemetryAssignmentCompilerTest asserts a component in INIT contributes no
+  targets while INSTALLED and STARTED each contribute one, documenting why
+  subscribing to ServiceComponentInstalledEvent cannot work.
+- ServiceComponentHostTest asserts a real state transition repopulates the
+  host's telemetry assignment. The cached assignment is dropped after
+  createEvent(), because creating a config publishes ClusterConfigChangedEvent,
+  which TelemetryHolder also refreshes on - the same mechanism that masks this
+  bug on a real cluster."
+ambari,1de1669b52,False,False,AMBARI-26659: Installation wizards persist not working and change tab icon to ambari (#4221),
+ambari,116be946fb,False,False,"AMBARI-26658: Ambari Web is reachable before a cluster is created, showing an empty UI instead of the install wizard (#4220)",
+ambari,72ff1a4734,True,False,AMBARI-26656: Implement isolated multi-cluster management and recoverable HBase dependencies (#4216),"* AMBARI-26656: Add unified multi-cluster management foundation
+
+* AMBARI-26656: Harden managed dependency protocol validation
+
+* AMBARI-26656: Align dependency command fixtures
+
+* AMBARI-26656: Validate agent task ownership before report side effects
+
+Validate reports against persisted task, stage, host, role and cluster identities before either heartbeat path applies state or credential side effects. Include mixed-report and persisted-command regressions.
+
+* AMBARI-26656: Persist managed deployment and credential recovery lineage
+
+Commit deployment state, exact task associations and credential producer evidence together; reconcile terminal results and restart recovery through production callers. Enforce managed Blueprint handoff and lifecycle boundaries.
+
+Schema, DAO, command publication, runtime planning, credential callbacks and REST changes share one contract and remain atomic to avoid intermediate publication without lineage. Includes focused state, authorization, migration and real H2 transaction tests.
+
+* AMBARI-26656: Encode cluster and resource API path segments
+
+Use one raw-identity segment encoder at the existing cluster and resource request callers. Include encoded transport regressions.
+
+* AMBARI-26656: Preserve shared workflow references during sanitization
+
+Treat only ancestor references as cycles, preserving repeated handoff/config objects while applying credential redaction at every occurrence. Cover actual cycles, shared references and the existing reload-before-resume persistence contract.
+
+* AMBARI-26656: Render durable deployments and integrate dependency lifecycle
+
+Render backend-owned installation, dependency readiness, start and service-check progress. Preserve complete wizard checkpoints and acknowledged deployment identity across retry and refresh. Integrate provider impact confirmation and binding actions with scoped rendering. Keep endpoint types and UI consumers together.
+
+* AMBARI-26656: Consolidate multi-cluster review and remediation evidence
+
+Preserve the original review and map each repair to production code, focused tests and remaining acceptance gates. Merge interaction design into the main design and update the React baseline.
+
+Combined validation: Java compile and 205 tests, 91 frontend tests, and 31 Python tests passed. TypeScript retains 49 baseline diagnostics versus 52 at the reviewed HEAD; real clusters, KDC, browser and process-kill acceptance remain unexecuted.
+
+* AMBARI-26656: Reload Add Service data for each recovery generation
+
+* AMBARI-26656: Restore React type checking for packaged builds
+
+* AMBARI-26656: Defer managed security collaborators to avoid startup cycles
+
+* AMBARI-26656: Observe heartbeat timeout window after server restart
+
+* AMBARI-26656: Publish managed ownership and task lineage with production constraints
+
+* AMBARI-26656: Use typed SDK observations for managed dependency operations
+
+* AMBARI-26656: Restore native Bigtop HBase lifecycle and structured service checks
+
+* AMBARI-26656: Recover owned dependency deployment attempts and guard detach
+
+* AMBARI-26656: Preserve nested JSON routes and map dependency conflicts at REST boundary
+
+* AMBARI-26656: Start Admin views before publishing shared sessions
+
+* AMBARI-26656: Retain installation draft identity across wizard navigation
+
+* AMBARI-26656: Enter the current cluster and expose explicit management navigation
+
+* AMBARI-26656: Expand scoped Admin cluster management and repository navigation
+
+* AMBARI-26656: Align review evidence and require authoritative state observations
+
+* AMBARI-26656: Stop Registry DNS supervision before terminating its daemon
+
+* AMBARI-26656: Scope HBase hook initialization to command configuration
+
+* AMBARI-26656: Record independent cluster recovery and runtime corrections
+
+* AMBARI-26656: Record final packaged independent cluster acceptance
+
+* AMBARI-26656: Implement isolated multi-cluster management and recoverable HBase dependencies
+
+* AMBARI-26656: Fix precommit and advisor configuration failures
+
+* AMBARI-26656: Correct managed dependency Kerberos plans
+
+* AMBARI-26656: Fix managed dependency deployment contracts
+
+* AMBARI-26656: Fix managed dependency persistence contracts
+
+* AMBARI-26656: Fix server lifecycle concurrency
+
+* AMBARI-26656: Isolate and stabilize Java tests
+
+* AMBARI-26656: Run Java tests in isolated parallel forks
+
+* AMBARI-26656: Stabilize React UI tests
+
+* AMBARI-26656: Make deployment signature test deterministic
+
+* AMBARI-26656: Stabilize ResourceManager HA navigation test
+
+* AMBARI-26656: Stabilize parallel React UI tests
+
+* AMBARI-26656: Set compatible Capacity Scheduler CI worker bounds
+
+* AMBARI-26656: Synchronize ResourceManager HA menu interaction test
+
+* AMBARI-26656: Create alert DAO test clusters through the lifecycle API"
+ambari,290e9eae77,True,True,AMBARI-26657. Fix Add Service wizard Next button and Select Version/Notifications steps (#4219),"* AMBARI-26657. Dedupe Select Version tabs by repository_version
+
+The Install Wizard's Select Version step showed a duplicate tab per
+stack line (e.g. two tabs pointing at the exact same install), because
+/api/v1/version_definitions genuinely returns two VersionDefinition
+entries per stack line once a stack has a registered repository_version:
+a generic default one (stack_default: true) and a more specific alias
+(stack_default: false), both carrying the identical repository_version.
+Step1.tsx rendered a tab per item straight off sortedItems with no
+deduplication, so both showed up.
+
+Group definitions.items by repository_version before sorting, keeping
+the stack_default entry when both are present.
+
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+
+* AMBARI-26657. Stop MISC > Notifications fields from blocking the wizard
+
+The Customize Services step's MISC > Notifications category (SMTP
+Host/Port/FROM Email/TO Email/etc.) always showed ""This is required""
+for empty fields and blocked wizard progress, even though these fields
+are meant to be optional by default.
+
+data/configs/alert_notifications.ts already carries isRequired: false
+on every field, but addAlertNotificationProperties() in Step7/index.tsx
+never read that flag when building each property's propertyAttributes,
+so propertyAttributes.empty_value_valid was left undefined.
+ConfigUtils's validateInput() treats a missing/falsy empty_value_valid
+as required, so every empty Notifications field failed validation.
+
+Map empty_value_valid: !isRequired into each field's propertyAttributes,
+scoped to the alert_notifications property list. Also lifted the
+function out of the component closure into an exported, pure
+addAlertNotificationProperties(wizardName, updatedConfigProperties) so
+it is directly unit-testable.
+
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+
+* AMBARI-26657. Fix Add Service wizard Next button silently failing past step1
+
+jumpToStep() rejects any forward jump (targetStep > activeStep) unless
+called with isImperitiveJump=true. saveServicesAndContinue() called it
+without that flag when advancing past Add Service step1, so clicking
+Next after selecting services did nothing - no error, no navigation.
+
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+
+* AMBARI-26657. Fix Add Service wizard Next button failing on steps past step1
+
+Same root cause as the step1 fix: the addService-specific forward-
+navigation branches in Step5 (Assign Masters), Step6 (Assign Slaves and
+Clients), and Step7 (Configurations) all called jumpToStep(nextStep)
+without isImperitiveJump=true. Since canJumpFromCurrentStep() rejects
+any targetStep > activeStep unless that flag is set, clicking Next
+silently did nothing on every step of the Add Service wizard past
+step1, not just step1.
+
+Also fixes a Step7 test whose assertion had the bug baked in (expected
+jumpToStep to be called without the true flag).
+
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+
+* AMBARI-26657. Add regression tests for the forward jumpToStep fixes
+
+Cover the shared root cause behind the Add Service wizard Next-button
+fixes: useStepWizard's jumpToStep() silently no-ops on a forward jump
+unless isImperitiveJump=true is passed, which is exactly what Step4/
+Step5/Step6/Step7 were missing.
+
+- useStepWizard.test.tsx (renamed from .ts to allow JSX): asserts a
+  forward jumpToStep() call is rejected without the flag and succeeds
+  with it, proving the gating mechanism the fix relies on.
+- Step5.test.tsx: renders Step5 in addService mode, clicks Next, and
+  asserts jumpToStep is called with (nextStep, true) - a direct
+  regression test for this fix. Confirmed it fails if the fix is
+  reverted (jumpToStep(nextStep) without the flag hangs on
+  isNextEnabled/waitFor and the assertion never matches).
+
+Step4 and Step6 have the identical one-line fix but their existing
+test scaffolding mocks out the Table/AssignMasters children in a way
+that makes reaching the Next click non-trivial without deeper test
+restructuring; left as a manual QA item (see the wizard end-to-end
+walkthrough in the PR description) rather than force a fragile test.
+
+
+---------
+
+Co-authored-by: Jeff Almeida <jefferson.ramal@tecnisys.com.br>"
+ambari,8051a841cf,True,False,AMBARI-26653: Remediate vulnerable runtime and build dependencies (#4208),"* AMBARI-26653: Upgrade Commons BeanUtils to block enum class access
+
+* AMBARI-26653: Remove unused Jettison runtime dependency
+
+* AMBARI-26653: Align Commons Compress and its runtime dependencies
+
+* AMBARI-26653: Upgrade agent Commons Configuration dependencies
+
+* AMBARI-26653: Align Jackson security patches on 2.18.9
+
+* AMBARI-26653: Patch React UI build dependencies
+
+* AMBARI-26653: Patch Ambari Admin build dependencies
+
+* AMBARI-26653: Patch Files View test toolchain
+
+* AMBARI-26653: Align hello Spring view dependencies
+
+* AMBARI-26653: Secure phone list view migration dependencies
+
+* AMBARI-26653: Patch Ambari Admin brace expansion
+
+* AMBARI-26653: Secure Python builds with setuptools 83
+
+* AMBARI-26653: Upgrade H2 test database to 2.5.250
+
+* AMBARI-26653: Upgrade c3p0 connection pooling to 0.14.2
+
+* AMBARI-26653: Use JUnit Jupiter for H2 compatibility test
+
+* AMBARI-26653: Use secure Python builder in Jenkins
+
+* AMBARI-26653: Replace retired ApacheDS Kerberos libraries
+
+* AMBARI-26653: Preserve unsigned keytab KVNO values
+
+* AMBARI-26653: Upgrade database integration drivers
+
+* AMBARI-26653: Verify database driver URL contracts
+
+* AMBARI-26653: Patch remaining React UI dependencies
+
+* AMBARI-26653: Upgrade Ambari Admin test toolchain
+
+* AMBARI-26653: Verify Admin install image identity
+
+* AMBARI-26653: Secure classic web build dependencies
+
+* AMBARI-26653: Finalize classic web runtime compatibility
+
+* AMBARI-26653: Migrate embedded server to Jetty 12 EE10
+
+* AMBARI-26653: Remove unused Jetty runtime from agent
+
+* AMBARI-26653: Integrate Views assembly fix from PR 4207
+
+Incorporates AMBARI-26652 commit 0007bc33370d417ce914a67f268d1bbb17e4d694 from https://github.com/apache/ambari/pull/4207.
+
+* AMBARI-26653: Integrate agent assembly metadata from PR 4207
+
+Incorporates AMBARI-26652 commit 686e4b03c7e2566ef727292e1d45d3180928aaca from https://github.com/apache/ambari/pull/4207.
+
+* AMBARI-26653: Integrate JAXB runtime alignment from PR 4207
+
+Incorporates AMBARI-26652 commit ac137c76764bd61a2623f0a597e5ea7c36ce1b0a from https://github.com/apache/ambari/pull/4207.
+
+* AMBARI-26653: Correct Jetty 12 JNDI coordinates
+
+* AMBARI-26653: Declare STOMP session headers explicitly
+
+* AMBARI-26653: Fix BIGTOP runtime deployment workflows
+
+Serve agent resources with the Jetty 12 resource servlet, preserve Ambari imports in HDFS checks, make MapReduce checks work with BIGTOP permissions and Java 17, and relax ATS archive validation for trusted RPM layouts while retaining traversal and race protections.
+
+* AMBARI-26653: Fix functional test webapp path
+
+* AMBARI-26653: Restore cross-service MapReduce recommendations
+
+* AMBARI-26653: Fix Hive and NodeManager health alerts"
+ambari,474f6711c1,True,False,"AMBARI-26648: Service Configs Bug: all properties render read-only, and JVM/command-line values incorrectly split into multi-line display (#4205)",
+ambari,40392df355,True,False,AMBARI-26638: Replace legacy Ambari Metrics with Prometheus and VictoriaMetrics (#4182),"* AMBARI-26638: Add Ambari Agent Prometheus telemetry
+
+* AMBARI-26638: Replace legacy monitoring with Prometheus
+
+* AMBARI-26638: Expose VictoriaMetrics in React service navigation
+
+* AMBARI-26638: Provision managed Metrics discovery identity
+
+* AMBARI-26638: Prepare Metrics runtime directories
+
+* AMBARI-26638: Preserve PromQL query parameter encoding
+
+* AMBARI-26638: Fix monitoring route contract types
+
+* AMBARI-26638: Guard missing service update messages
+
+* AMBARI-26638: Allow Metrics RPM version override
+
+* AMBARI-26638: Add native Linux telemetry dashboards
+
+* AMBARI-26638: Harden React monitoring data handling
+
+* AMBARI-26638: Enforce VictoriaMetrics deployment topology
+
+* AMBARI-26638: Exclude Metrics RPM from stack select
+
+* AMBARI-26638: Provision Metrics identity before startup
+
+* AMBARI-26638: Show Hive monitoring dashboards
+
+* AMBARI-26638: Add generic service summary and live health state
+
+* AMBARI-26638: Add runtime monitoring evidence
+
+* AMBARI-26638: Replace legacy Ambari Metrics with Prometheus and VictoriaMetrics
+
+* AMBARI-26638: Document monitoring architecture in English and Chinese
+
+* AMBARI-26638: Preserve monitoring architecture links
+
+* AMBARI-26638: Migrate monitoring dashboard to native React
+
+* AMBARI-26638: Document native monitoring dashboard migration
+
+* AMBARI-26638: Fix dashboard type imports
+
+* AMBARI-26638: Tighten dashboard schema parsing types
+
+* AMBARI-26638: Improve dashboard chart primitives
+
+* AMBARI-26638: Add rich dashboard visualizations
+
+* AMBARI-26638: Add dashboard workspace editors
+
+* AMBARI-26638: Add editable dashboard workspace
+
+* AMBARI-26638: Polish dashboard workspace styling
+
+* AMBARI-26638: Refresh built-in monitoring dashboards
+
+* AMBARI-26638: Document dashboard migration design
+
+* AMBARI-26638: Expose chart editing from embedded dashboards
+
+* AMBARI-26638: Expand native Linux host metrics
+
+* AMBARI-26638: Harden built-in dashboard lifecycle
+
+* AMBARI-26638: Improve dashboard data rendering
+
+* AMBARI-26638: Refine dashboard editing workflow
+
+* AMBARI-26638: Refresh native monitoring dashboards
+
+* AMBARI-26638: Update dashboard migration evidence
+
+* AMBARI-26638: Repair managed metrics credential drift
+
+* AMBARI-26638: Complete trunk conflict resolution
+
+* AMBARI-26638: Fix VictoriaMetrics advisor module loading
+
+* AMBARI-26638: Add license to metrics contract fixture
+
+* AMBARI-26638: Use standard JSON for telemetry cache
+
+* AMBARI-26638: Implement cached telemetry lookup contract
+
+* AMBARI-26638: Align VictoriaMetrics with stack contracts
+
+* AMBARI-26638: Remove obsolete AMS test contracts
+
+* AMBARI-26638: Repair metrics server test contracts
+
+* AMBARI-26638: Align topology and stack test expectations
+
+* AMBARI-26638: Remove stale monitoring imports
+
+* AMBARI-26638: Stabilize monitoring UI tests
+
+* AMBARI-26638: Add Simplified Chinese support to React UI
+
+Add a complete Chinese locale for the PR branch, browser language detection, persistent language selection, and localized login and navigation controls. Preserve existing authentication and monitoring behavior.
+
+Tested with 35 focused tests, TypeScript, a production build, targeted ESLint, and Chromium checks at desktop and mobile sizes. The full suite passed 1070 tests; two existing ServiceComponents tests also fail at the original PR head because HostsListStateProvider is missing.
+
+* AMBARI-26638: Stabilize AlertDispatch DAO test isolation
+
+* AMBARI-26638: Provide Hosts state in service summary tests"
+ambari,94c6389a96,False,False,AMBARI-26647: Fix Capacity Scheduler config editing format and add Refresh YARN Queues prompt (#4204),
+ambari,5b2bf36b12,True,False,AMBARI-26646: Fix Host Summary page not listing host components when opened via the Hosts List page (#4203),
+ambari,356530cc95,True,False,AMBARI-26645: Persist Hosts List filters and selection across navigation; fix pagination display when empty (#4202),
+ambari,eff2e9ebd0,True,False,"AMBARI-26644: Bug fixes several issues across the cluster install wizard, host/service (#4201)","configuration, alerts, and host management screens."
+ambari,daf7576fb6,True,False,"AMBARI-26643: Modernize Python runtime, packaging, and default React UI (#4198)","* AMBARI-26643: Remove obsolete Python utilities
+
+* AMBARI-26643: Modernize the Python runtime
+
+* AMBARI-26643: Support architecture-specific Python wheels
+
+* AMBARI-26643: Harden embedded timeline HBase startup
+
+* AMBARI-26643: Remove Windows support
+
+* AMBARI-26643: Enforce verified TLS clients
+
+* AMBARI-26643: Harden Ambari certificate identities
+
+* AMBARI-26643: Make agent transport responses deterministic
+
+* AMBARI-26643: Secure agent bootstrap credentials
+
+* AMBARI-26643: Negotiate authenticated agent encryption
+
+* AMBARI-26643: Harden agent command and credential execution
+
+* AMBARI-26643: Publish trusted resource archive digests
+
+* AMBARI-26643: Verify agent resource archive updates
+
+* AMBARI-26643: Persist agent caches atomically
+
+* AMBARI-26643: Make alert scheduling stoppable
+
+* AMBARI-26643: Modernize shared Python runtime helpers
+
+* AMBARI-26643: Modernize resource management APIs
+
+* AMBARI-26643: Complete the agent Python 3 runtime port
+
+* AMBARI-26643: Modernize Ambari server Python workflows
+
+* AMBARI-26643: Port stack scripts and advisors to Python 3
+
+* AMBARI-26643: Port the HDF management pack to Python 3
+
+* AMBARI-26643: Port the OneFS management pack to Python 3
+
+* AMBARI-26643: Port maintained contribution tools to Python 3
+
+* AMBARI-26643: Add reproducible Python dependency audits
+
+* AMBARI-26643: Package the Python runtime for offline installs
+
+* AMBARI-26643: Remove the obsolete agent multiplier
+
+* AMBARI-26643: Refresh Python build containers
+
+* AMBARI-26643: Document the Python modernization contract
+
+* AMBARI-26643: Isolate Python unit test discovery
+
+* AMBARI-26643: Decode command output before callbacks
+
+* AMBARI-26643: Secure Ranger plugin credential stores
+
+* AMBARI-26643: Fix Ranger KMS repository responses
+
+* AMBARI-26643: Protect database verification credentials
+
+* AMBARI-26643: Secure Hive service process control
+
+* AMBARI-26643: Align Zeppelin with Bigtop services
+
+* AMBARI-26643: Harden Bigtop HDFS workflows
+
+* AMBARI-26643: Secure Bigtop Solr lifecycle
+
+* AMBARI-26643: Align Bigtop Solr configuration
+
+* AMBARI-26643: Secure Bigtop Alluxio lifecycle
+
+* AMBARI-26643: Align Bigtop Alluxio configuration
+
+* AMBARI-26643: Harden Bigtop Livy process lifecycle
+
+* AMBARI-26643: Secure Bigtop Livy health checks
+
+* AMBARI-26643: Align Bigtop Livy 0.8 configuration
+
+* AMBARI-26643: Isolate Kerberos credentials for HDFS resources
+
+* AMBARI-26643: Validate service process identity
+
+* AMBARI-26643: Cover service process identity failures
+
+* AMBARI-26643: Isolate Kerberos HTTP requests
+
+* AMBARI-26643: Harden Bigtop Kafka process lifecycle
+
+* AMBARI-26643: Align Bigtop Kafka 3.4 runtime contracts
+
+* AMBARI-26643: Remove obsolete Bigtop Kafka upgrade code
+
+* AMBARI-26643: Modernize BIGTOP Kerberos service contracts
+
+* AMBARI-26643: Harden BIGTOP HBase process lifecycle
+
+* AMBARI-26643: Make BIGTOP HBase checks failure safe
+
+* AMBARI-26643: Modernize BIGTOP HBase runtime parameters
+
+* AMBARI-26643: Align BIGTOP HBase configuration with 2.6
+
+* AMBARI-26643: Remove obsolete BIGTOP HBase workflows
+
+* AMBARI-26643: Fix BIGTOP HBase service recommendations
+
+* AMBARI-26643: Modernize BIGTOP Tez service contracts
+
+* AMBARI-26643: Harden BIGTOP ZooKeeper lifecycle
+
+* AMBARI-26643: Modernize BIGTOP ZooKeeper configuration
+
+* AMBARI-26643: Harden BIGTOP Flink lifecycle
+
+* AMBARI-26643: Modernize BIGTOP Flink configuration
+
+* AMBARI-26643: Align BIGTOP Hive runtime configuration
+
+* AMBARI-26643: Harden BIGTOP Hive configuration defaults
+
+* AMBARI-26643: Secure BIGTOP Hive database setup
+
+* AMBARI-26643: Harden BIGTOP Hive process lifecycle
+
+* AMBARI-26643: Secure BIGTOP Hive upgrade workflows
+
+* AMBARI-26643: Cover BIGTOP Hive lifecycle recovery paths
+
+* AMBARI-26643: Harden BIGTOP Hive alerts
+
+* AMBARI-26643: Normalize Hive ZooKeeper quorum endpoints
+
+* AMBARI-26643: Harden BIGTOP Hive service checks
+
+* AMBARI-26643: Rebuild BIGTOP Hive service recommendations
+
+* AMBARI-26643: Remove obsolete Hive smoke scripts
+
+* AMBARI-26643: Remove obsolete vendored Hive schemas
+
+* AMBARI-26643: Remove unsupported Hive interactive surfaces
+
+* AMBARI-26643: Harden ZooKeeper migration commands
+
+* AMBARI-26643: Harden BIGTOP Spark runtime contracts
+
+* AMBARI-26643: Secure BIGTOP Spark service checks
+
+* AMBARI-26643: Align BIGTOP Spark metadata with 3.5.6
+
+* AMBARI-26643: Harden BIGTOP Infra Solr client contracts
+
+* AMBARI-26643: Harden Ambari Metrics runtime configuration
+
+* AMBARI-26643: Secure Ambari Metrics configuration
+
+* AMBARI-26643: Harden Ambari Metrics HTTP workflows
+
+* AMBARI-26643: Secure launcher-created process identity files
+
+* AMBARI-26643: Align Ambari Metrics metadata with BIGTOP
+
+* AMBARI-26643: Secure BIGTOP Infra Solr runtime
+
+* AMBARI-26643: Secure Ambari Metrics service lifecycle
+
+* AMBARI-26643: Harden BIGTOP Infra Solr integration
+
+* AMBARI-26643: Constrain Ranger plugin root-managed paths
+
+* AMBARI-26643: Harden BIGTOP Kerberos command inputs
+
+* AMBARI-26643: Align BIGTOP Kerberos package metadata
+
+* AMBARI-26643: Preserve BIGTOP Kerberos cache defaults
+
+* AMBARI-26643: Complete privileged lstat metadata
+
+* AMBARI-26643: Modernize BIGTOP YARN configuration contracts
+
+* AMBARI-26643: Secure BIGTOP YARN service lifecycle
+
+* AMBARI-26643: Align BIGTOP HDFS package metadata
+
+* AMBARI-26643: Harden BIGTOP YARN operational workflows
+
+* AMBARI-26643: Activate only the Bigtop BOM stack
+
+* AMBARI-26643: Secure BIGTOP HDFS process lifecycle
+
+* AMBARI-26643: Complete BIGTOP Kafka service contracts
+
+* AMBARI-26643: Align HDFS runtime with JDK 17
+
+* AMBARI-26643: Modernize BIGTOP HDFS advisory contracts
+
+* AMBARI-26643: Harden BIGTOP HDFS command execution
+
+* AMBARI-26643: Modernize BIGTOP HDFS operational workflows
+
+* AMBARI-26643: Complete BIGTOP Solr runtime contracts
+
+* AMBARI-26643: Validate BIGTOP Solr configurations
+
+* AMBARI-26643: Harden BIGTOP HDFS operational commands
+
+* AMBARI-26643: Remove BIGTOP HDFS dead no-op code
+
+* AMBARI-26643: Secure BIGTOP Zeppelin health checks
+
+* AMBARI-26643: Harden BIGTOP Zeppelin lifecycle
+
+* AMBARI-26643: Complete BIGTOP Zeppelin service contracts
+
+* AMBARI-26643: Align BIGTOP Livy package contracts
+
+* AMBARI-26643: Complete BIGTOP Tez service contracts
+
+* AMBARI-26643: Complete BIGTOP Alluxio service contracts
+
+* AMBARI-26643: Remove obsolete Tez tarball staging
+
+* AMBARI-26643: Remove obsolete Tez View HTTPS coupling
+
+* AMBARI-26643: Remove dead BIGTOP Hive Tez parameters
+
+* AMBARI-26643: Deduplicate BIGTOP stack features
+
+* AMBARI-26643: Complete BIGTOP Phoenix runtime contracts
+
+* AMBARI-26643: Complete BIGTOP HBase 2.6 contracts
+
+* AMBARI-26643: Keep core tests compatible with Python 3.9
+
+* AMBARI-26643: Keep storage tests compatible with Python 3.9
+
+* AMBARI-26643: Keep compute tests compatible with Python 3.9
+
+* AMBARI-26643: Keep query tests compatible with Python 3.9
+
+* AMBARI-26643: Keep search tests compatible with Python 3.9
+
+* AMBARI-26643: Keep YARN tests compatible with Python 3.9
+
+* AMBARI-26643: Harden BIGTOP Ranger process lifecycle
+
+* AMBARI-26643: Harden BIGTOP Ranger runtime security
+
+* AMBARI-26643: Modernize BIGTOP Ranger advisor contracts
+
+* AMBARI-26643: Harden BIGTOP Ranger KMS contracts
+
+* AMBARI-26643: Remove obsolete tarball contracts
+
+* AMBARI-26643: Roll back failed Alluxio starts
+
+* AMBARI-26643: Complete BIGTOP Kafka start contracts
+
+* AMBARI-26643: Package only BIGTOP agent resources
+
+* AMBARI-26643: Remove obsolete HDP URL rewrite
+
+* AMBARI-26643: Align stack hook tests with BIGTOP
+
+* AMBARI-26643: Remove obsolete runtime tools
+
+* AMBARI-26643: Collect stack infrastructure tests
+
+* AMBARI-26643: Remove residual HDP runtime defaults
+
+* AMBARI-26643: Harden Alluxio service startup
+
+* AMBARI-26643: Roll back failed HBase daemon starts
+
+* AMBARI-26643: Harden Ranger service checks
+
+* AMBARI-26643: Run Metrics monitor on Python 3.9
+
+* AMBARI-26643: Roll back failed Livy launches
+
+* AMBARI-26643: Roll back failed Solr launches
+
+* AMBARI-26643: Roll back failed ZooKeeper launches
+
+* AMBARI-26643: Roll back failed Flink launches
+
+* AMBARI-26643: Declare Ubuntu 22 BIGTOP packages
+
+* AMBARI-26643: Drop unsupported BIGTOP OS families
+
+* AMBARI-26643: Run BIGTOP service advisors on Python 3
+
+* AMBARI-26643: Secure temporary secrets and JMX requests
+
+* AMBARI-26643: Isolate HDFS Kerberos operations
+
+* AMBARI-26643: Keep Hive credentials out of argv
+
+* AMBARI-26643: Harden Python service control and default React UI
+
+* AMBARI-26643: Add Python and BIGTOP contract coverage
+
+* AMBARI-26643: Update modernization evidence and remove legacy docs
+
+* AMBARI-26643: Complete BIGTOP Python runtime fixes
+
+* AMBARI-26643: Record BIGTOP runtime and RPM delivery scope
+
+* AMBARI-26643: Escape BIGTOP shell XML options
+
+* AMBARI-26643: Close final Python validation evidence
+
+* AMBARI-26643: Record final RPM deployment provenance
+
+* AMBARI-26643: Add React runtime UI evidence screenshots
+
+Capture the deployed React frontend against the three-node BIGTOP cluster, including dashboard, hosts, services, HDFS, YARN, Views, Files, and Capacity Scheduler screens. Keep the evidence in a dedicated visual-baseline directory so the modernization pull request documents both the default React entry point and the view integrations without mixing screenshots into generated Ember evidence.
+
+* AMBARI-26643: Make server Python tests hermetic
+
+* AMBARI-26643: Make lstat test independent of installed sudo helper
+
+* AMBARI-26643: Fix BIGTOP property schema metadata
+
+* AMBARI-26643: Prepare OpenSSL fixture for SSL test
+
+* AMBARI-26643: Fix BIGTOP YARN schema ordering
+
+* AMBARI-26643: Fix Ambari server import order
+
+* AMBARI-26643: Prepare certificate fixture for functional tests
+
+* AMBARI-26643: Preserve functional test resources
+
+* AMBARI-26643: Use writable functional test key directory
+
+* AMBARI-26643: Flush cluster fixtures before cache reload
+
+* AMBARI-26643: Align Theme fixtures after Hive cleanup"
+ambari,39112e4aea,True,False,AMBARI-26642: Modernize Java dependencies and build tooling baseline (#4189),"* AMBARI-26642: Migrate server imports to Commons Lang 3
+
+* AMBARI-26642: Modernize Java build and runtime dependencies
+
+* AMBARI-26642: Modernize Java dependencies and build tooling baseline
+
+* AMBARI-26642: Fix RAT 0.18 license checks
+
+* AMBARI-26642: Remove Log4j FileWatchdog dependency
+
+* AMBARI-26642: Add Checkstyle test runtime dependency
+
+* AMBARI-26642: Exclude Python caches from filtered resources
+
+* AMBARI-26642: Fix dependency modernization test regressions
+
+* AMBARI-26642: Restore Servlet 6 test compatibility
+
+* AMBARI-26642: Isolate JAXP from PowerMock tests
+
+* AMBARI-26642: Restore Jetty 11 WebSocket compatibility"
+ambari,821de739a1,True,False,AMBARI-26641: Separate Ambari and stack JDK configuration after JDK 17 upgrade (#4188),"* AMBARI-26641: Separate Ambari and stack JDK configuration
+
+* AMBARI-26641: Add BIGTOP component JDK overrides
+
+* AMBARI-26641: Validate Ambari JDK in host workflows
+
+* AMBARI-26641: Separate Ambari and stack JDK configuration after JDK 17 upgrade
+
+* AMBARI-26641: Document Ambari JDK archive properties
+
+* AMBARI-26641: Stabilize custom JDK setup test
+
+* AMBARI-26641: Fix JDK separation Python test expectations
+
+* AMBARI-26641: Reuse resolved Ambari JDK at startup
+
+* AMBARI-26641: Stabilize background operation paging test"
+ambari,1e753e06ab,True,False,AMBARI-26640: Prevent auto-recovery from blocking cluster start operations (#4187),"* AMBARI-26640: Add stateful recovery topology model
+
+* AMBARI-26640: Track recovery topology by agent session
+
+* AMBARI-26640: Prevent auto-recovery from blocking cluster start operations
+
+* AMBARI-26640: Handle recovery topology during service removal
+
+* AMBARI-26640: Retrigger CI after Node cache failure"
+ambari,1d2086698a,True,False,AMBARI-26639: Restore Ambari test suites after React frontend refactor (#4186),"* AMBARI-26639: Restore Python 3.12 test compatibility
+
+* AMBARI-26639: Restore server and utility Java tests
+
+* AMBARI-26639: Stabilize Java functional tests on JDK 17
+
+* AMBARI-26639: Stabilize contrib view builds
+
+* AMBARI-26639: Restore Ambari test suites after React frontend refactor
+
+* AMBARI-26639: Isolate backend and React CI stages
+
+* AMBARI-26639: Stabilize React tests under CI load
+
+* AMBARI-26639: Avoid concurrent Maven reactor tests
+
+* AMBARI-26639: Stabilize Admin install wizard test"
+ambari,eb23cba9c1,False,False,AMBARI-26613: Fix React Admin integration,
+ambari,24aec84c54,True,False,AMBARI-26637: Ambari Web React: Implement observer Namenode (#4181),
+ambari,788e4da840,True,False,AMBARI-26634: Stabilize host navigation and Add Host cancellation (#4180),"* AMBARI-26634: Stabilize host detail initialization
+
+* AMBARI-26634: Fix Add Host cancellation navigation
+
+* AMBARI-26634: Install Ranger plugins only when enabled
+
+* AMBARI-26634: Package credential shell configuration dependency
+
+* AMBARI-26634: Fix service Theme layout and metadata diagnostics
+
+* AMBARI-26634: Migrate HDFS Files View to React
+
+* AMBARI-26634: Migrate Capacity Scheduler View to React
+
+* AMBARI-26634: Record hosted View React parity
+
+* AMBARI-26634: Package contrib Views in default builds
+
+* AMBARI-26634: Remove obsolete Pig View
+
+* AMBARI-26634: Remove unsupported Workflow Manager View
+
+* AMBARI-26634: Keep Admin View navigation in React
+"
+ambari,edf7c5f9a0,True,False,AMBARI-26634: Advance React parity for remaining frontend refactor modules (#4179),"* AMBARI-26634: Handle null config history notes
+
+* AMBARI-26634: Handle missing task command details
+
+* AMBARI-26634: Require Ember checks for React fixes
+
+* AMBARI-26634: Render all default service themes
+
+* AMBARI-26634: Complete service theme layout interactions
+
+* AMBARI-26634: Isolate service theme placement state
+
+* AMBARI-26634: Complete service theme condition handling
+
+* AMBARI-26634: Complete service theme widget dispatch
+
+* AMBARI-26634: Complete service theme slider behavior
+
+* AMBARI-26634: Complete theme time interval behavior
+
+* AMBARI-26634: Complete theme text and selection widgets
+
+* AMBARI-26634: Harden service theme consumer loading
+
+* AMBARI-26634: Complete theme configuration comparisons
+
+* AMBARI-26634: Complete installer theme category state
+
+* AMBARI-26634: Unify wizard theme configuration payloads
+
+* AMBARI-26634: Fix Add Service cancellation navigation
+
+* AMBARI-26634: Preserve overridden request bodies
+
+* AMBARI-26634: Harden server Theme inheritance
+
+* AMBARI-26634: Harden React shell initialization
+
+* AMBARI-26634: Stabilize page refresh state
+
+* AMBARI-26634: Complete Theme configuration editing
+
+* AMBARI-26634: Reconcile post-rebase frontend contracts
+
+* AMBARI-26634: Advance React parity for remaining frontend refactor modules"
+ambari,79e732eb18,True,False,"AMBARI-26636 : Ambari Web React: Consolidate ServiceContext polling loops and fix stale UI state, stuck test-connection requests (#4178)",
+ambari,8d9eaa36e9,True,False,"AMBARI-26635 : Ambari Web React: Reduce redundant API calls and polling in dashboard, alerts, and services pages (#4177)","* AMBARI-26635 : Ambari Web React: Reduce redundant API calls and polling in dashboard, alerts, and services pages"
+ambari,4992264415,True,False,AMBARI-26634: Advance React parity for remaining frontend refactor modules (#4176),"* AMBARI-26634: Add shared frontend policy foundation
+
+* AMBARI-26634: Enforce operational UI gates
+
+* AMBARI-26634: Add host operational log workflows
+
+* AMBARI-26634: Make long-running operations recoverable
+
+* AMBARI-26634: Complete ResourceManager HA workflow
+
+* AMBARI-26634: Complete Ranger Admin HA workflow
+
+* AMBARI-26634: Enforce HDFS HA workflow capabilities
+
+* AMBARI-26634: Add durable Federation workflow infrastructure
+
+* AMBARI-26634: Complete NameNode Federation workflow
+
+* AMBARI-26634: Add Router-based Federation workflow
+
+* AMBARI-26634: Add HAWQ standby workflows
+
+* AMBARI-26634: Complete service action and restart behavior
+
+* AMBARI-26634: Complete Views shell and protected routing
+
+* AMBARI-26634: Add Service Theme engine and widgets
+
+* AMBARI-26634: Render Theme-driven configuration UI
+
+* AMBARI-26634: Integrate Themes with service and host configs
+
+* AMBARI-26634: Integrate Themes with install and comparison flows
+
+* AMBARI-26634: Harden Theme resource provider contracts
+
+* AMBARI-26634: Document and validate React parity
+
+* AMBARI-26634: Add reviewable commit guidance"
+ambari,dfb25fb3fc,True,False,AMBARI-26630: Complete React parity for stack upgrades and cluster administration (#4172),"* AMBARI-26630: Complete React parity for stack upgrades and cluster administration
+
+* AMBARI-26630: Complete React parity for stack upgrades and cluster administration
+
+* AMBARI-26630: Complete React parity for stack upgrades and cluster administration
+
+* AMBARI-26630: Complete React parity for stack upgrades and cluster administration"
+ambari,beb741e0f8,True,False,AMBARI-26632: Complete React parity for Kerberos administration workflows (#4174),"* AMBARI-26632: Complete React parity for Kerberos administration workflows
+
+* AMBARI-26632: Fix Kerberos issue document whitespace
+
+* AMBARI-26632: Record remaining Kerberos audit gaps
+
+* AMBARI-26632: Complete React parity for Kerberos administration workflows"
+ambari,e57765edd5,True,False,AMBARI-26633: Complete React NameNode HA and JournalNode management parity (#4175),* AMBARI-26633: Complete React NameNode HA and JournalNode management parity
+ambari,1d8f8488df,True,False,AMBARI-26631: Complete React parity for the Alerts module (#4171),
+ambari,2902e77d9b,True,False,AMBARI-26629: Complete React cluster installation workflow parity (#4173),"* AMBARI-26629: Document React cluster installation gaps
+
+* AMBARI-26629: Complete React cluster installation workflow parity"
+ambari,0fc0cd95cf,True,False,AMBARI-26626: Complete React parity for the Hosts module (#4168),
+ambari,503db010da,False,False,AMBARI-26624: Add ASF license headers to frontend baseline (#4169),
+ambari,e9468b1b32,True,False,AMBARI-26627: Align React Services and Configs workflows with Classic Ambari (#4170),"* AMBARI-26627: Align React Services and Configs workflows with Classic Ambari
+
+* AMBARI-26627: Add JIRA link to generated pull requests"
+ambari,56c024a3e8,False,False,AMBARI-26624: Add frontend refactor baseline and AI contribution tool (#4166),"* AMBARI-26624: Add frontend refactor baseline and AI contribution tool
+
+* AMBARI-26624: Convert Markdown descriptions to Jira markup
+
+* AMBARI-26624: Translate frontend refactor documentation"
+ambari,37b894f7b5,True,False,AMBARI-26625: Complete React Background Operations and Config History parity (#4167),
+ambari,c90931fb28,True,False,AMBARI-26623: Complete React authentication and application shell parity (#4165),"* AMBARI-26623: Complete React authentication and application shell parity
+
+* AMBARI-26623: Remove trailing blank line"
+ambari,571db49ff8,True,False,AMBARI-26619 : Ambari Web React: Fix Polling Implementation - No Pending Request Check in Ambari Modern UI (#4142),
+ambari,4e3564e4af,False,False,AMBARI-26618 Ambari Web React: Implement authorization-aware Sidebar navigation (#4140),
+ambari,c1b5e22b2f,True,False,AMBARI-26613: Ambari Admin React Implementation: complete the ambari admin (#4134),"Co-authered-by: himanshumaurya09876, vanshuhassija, Kowshic-V, shaur97"
+ambari,72e6fafb5a,True,False,AMBARI-26612 : Ambari Web React : Implement and Complete All UI Features (#4133),"* AMBARI-26603 : Ambari Web React: Implement app shell, layout, navigation, and routing
+
+Co-authored-by : vanshuhassija
+
+* AMBARI-26604: Ambari Web React: Implement shared hooks, utility functions, and store infrastructure
+
+* AMBARI-26605 : Ambari Web React: Implement shared UI components and modals
+
+Co-authored-by : vanshuhassija
+
+* AMBARI-26606 : Ambari Web React: Implement cluster dashboard, widget infrastructure, and metrics views
+
+Co-authored-by : Kowshic-V
+
+* AMBARI-26607 : Ambari Web React: Implement service detail screens, add-service wizard, and config management
+
+Co-authored-by : vanshuhassija, Kowshic-V, shaur97
+
+* AMBARI-26608 : Ambari Web React: Implement hosts management screens, host detail tabs, and add-host wizard
+
+* AMBARI-26609 : Ambari Web React: Implement Kerberos management screens and Enable Kerberos wizard
+
+Co-authored-by : Kowshic-V, Sandeep Kumar
+
+* AMBARI-26610 : Ambari Web React: Implement Reassign/Move component wizard and move-config initializers
+
+Co-authored-by : vanshuhassija, shaur97
+
+* AMBARI-26611 : Ambari Web React: Implement High Availability wizards (Federation, JournalNode, NameNode, RangerAdmin, ResourceManager)
+
+Co-authored-by : vanshuhassija
+
+* AMBARI-26612 : Ambari Web React: Complete the UI — alerts, background operations, cluster admin, API refresh, and remaining screens"
+ambari,ff526086d7,True,False,AMBARI-26600 : Ambari Web React: Implement service models and config updater hooks (#4132),Co-authored-by : shaur97
+ambari,61ccb50655,True,False,AMBARI-26369 : Ambari Web React: Hosts Configs Page (#4130),Co-authored-by : Kowshic-V
+ambari,56d5879b88,True,False,AMBARI-26367 : Ambari Web React: Hosts Alerts Page (#4129),"AMBARI-26368 : Ambari Web React: Hosts Versions Page
+
+Co-authored-by : Barath"
+ambari,40be1f3d0e,True,False,AMBARI-26588: Cluster installation step 5-8 (#4115),
+ambari,41e29c7da0,True,False,"AMBARI-26588 Cluster Installation steps 0,1,4 for incremental data of cluster installation (#4114)",
+ambari,a87ccf9ea2,True,False,AMBARI-26587: Implement service accounts module for cluster admin with authorizations (#4111),
+ambari,9f5a7633c3,True,False,AMBARI-26586: Service Heatmaps implementation for service dashboard (#4110),
+ambari,1ba6034ba8,True,False,AMBARI-26580: Ambari Web React: Component actions for masters/slaves-Delete (#4108),
+ambari,d80e9fb0f2,False,False,AMBARI:-26579: Ambari Web React: Component actions for masters/slaves - Refresh configs (#4103),
+ambari,0d056a3fa2,False,False,AMBARI:-26574: Ambari Web React: Component actions for masters/slaves - Re-Install (#4106),
+ambari,dc82c744b1,True,False,AMBARI:-26571: Ambari Web React: Component actions for clients - Install / Re-Install (#4105),
+ambari,d0fd156c66,False,False,AMBARI:-26572: Ambari Web React: Component actions for clients - Refresh Configs (#4104),
+ambari,778061f7fc,False,False,AMBARI:-26582: Ambari Web React: Add recommendation modal for add/delete components on hosts (#4107),
+ambari,fe97ab590e,False,False,AMBARI:-26570: Ambari Web React: Component actions for masters/slaves - Turn On / Off Maintenance Mode (#4102),
+ambari,f0b64bca68,True,False,AMBARI-26564 :: Ambari Web React: Fix issues with OperationProgress component (#4096),
+ambari,b46b3ec83e,True,False,"AMBARI-26370 :: Ambari Web React: Integrate Hosts tabs - Summary, Configs, Alerts and Versions (#4097)",
+ambari,515d623e43,False,False,AMBARI-26565 : Fix build issues (#4098),
+ambari,0304eb5c57,True,False,AMBARI-26366 :: Ambari Web React: Hosts Summary Page (#4093),
+ambari,a7c3ad64d2,True,False,AMBARI-26362 : Ambari Web React: Cluster Installation Wizard - Step3 (#4070),
+ambari,686137a8a2,True,False,AMBARI-26365 :: Ambari Web React: Hosts List Page (#4088),
+ambari,23257bf184,True,False,AMBARI-26554: Ambari Web React: fix bugs in stack version and upgrade (#4084),
+ambari,3c8a03d3ca,True,False,AMBARI-26175 Register version capabilities in Ambari Admin (#3971),"Replace stack
+Fix typescript changes"
+ambari,57511ed1a3,True,False,AMBARI-26390: Ambari Web React: Implement list Upgrade History (#4085),
+ambari,040b0cb032,True,False,AMBARI-26549 : Ambari Web React: Add Host Wizard (#4072),
+ambari,02982d0614,True,False,AMBARI-26393: Ambari Web React: Implement the express & rolling upgrade. (#4068),
+ambari,f28a668593,True,False,AMBARI-26548 : Ambari Web React: Hosts Combo Search Component (#4071),
+ambari,1dce43c50e,True,False,AMBARI-26363 : Ambari Web React: Cluster Installation Wizard - Step7 (#4069),
+ambari,5d89a9a491,True,False,AMBARI-26391: Ambari Web React: Implement upgrade options layout modal & upgrade checks (#4067),"* AMBARI-26391: Ambari Web React: Implement upgrade options layout modal
+
+* AMBARI-26392: Ambari Web React: implement upgrade checks."
+ambari,12058fc8f1,False,False,AMBARI-26385: Ambari Web React: Regenerate keytabs (#4065),
+ambari,8d2d1bafee,False,False,AMBARI-26384: Ambari Web React: Disable kerberos (#4064),
+ambari,b08952c870,True,False,AMBARI-26389: Ambari Web React: Implement filter in list Version (#4066),
+ambari,58e2456273,False,False,AMBARI-26547 : Ambari Web React: Implement Rolling Restart Modal (#4063),
+ambari,246d630772,True,False,"AMBARI:26377: Ambari Web React: Cluster Installation Wizard - Step5, assignMasters (#4051)",
+ambari,f0fa9b733d,True,False,AMBARI-26388: Ambari Web React: List Versions in stack and Versions (#4061),
+ambari,bdcf4a3ce8,True,False,AMBARI-26387: Ambari Web React: List Stack in stack and Versions (#4060),
+ambari,a6c4dc9bec,False,False,"AMBARI-26382: Ambari Web React: Kerberos Wizard - Step7: kerberize cluster, Step8: Start & Test Services (#4059)","* AMBARI-26381: Ambari Web React: Kerberos Wizard - Step7 Kerberize Cluster
+
+* AMBARI-26382: Ambari Web React: Kerberos Wizard - Step8: Start and Test Services"
+ambari,69037875ed,False,False,AMBARI-26380: Ambari Web React: Kerberos Wizard - Step3: install & Test kerberos client and Step6 Stop Services (#4058),"* AMBARI-26378 Ambari Web React: Kerberos Wizard - Step3 Install and Test Kerberos Client
+
+* AMBARI-26380: Ambari Web React: Kerberos Wizard - Step6 Stop Services"
+ambari,39710bbafa,True,False,AMBARI-26376 : Ambari Web React: Check host component (#4057),
+ambari,ecc35d2642,True,False,AMBARI-26542: Ambari Web React: Kerberos Wizard context & setup (#4052),
+ambari,f03e2657fc,True,False,AMBARI-26374 : Ambari Web React: Manage config groups component (#4056),
+ambari,a4fce75192,True,False,AMBARI-26364 : Ambari Web React: Hosts models and updater hooks (#4055),
+ambari,b34c846e5e,True,False,AMBARI-26361 : Ambari Web React: Cluster Installation Wizard - Step2 (#4054),
+ambari,07d53aae71,True,False,AMBARI-26543 : Ambari Web React: Implement Modal Manager (#4053),
+ambari,9bab28fd89,True,False,AMBARI-26395:Step Wizard and Operation Progress components (#4049),
+ambari,45fa28ebd9,False,False,AMBARI-26540: Update the translation.json file for Internationalisation for React UI (#4048),
+ambari,5d37e7125e,True,False,AMBARI-26360 : Ambari Web React: Common components phase-1 (#4030),
+ambari,79298da03e,False,False,AMBARI-26521: Ambari Web pipeline build failure due to rat checks,
+ambari,28e42ceae7,True,False,AMBARI-26518 : Ambari admin react - bug fixes (#4027),
+ambari,6742613300,True,False,AMBARI-26509: React application basic setup,
+ambari,44bc6eb423,True,False,AMBARI-26315: Ambari Web Switchable experience (#3967),"Merging the patch based on discussion and reviews
+"
+ambari,dfbadcf60c,True,False,AMBARI-26371 : Ambari Admin React Implementation : Views List (#3969),
+ambari,ab894b7a35,True,False,AMBARI-26262: Ambari Admin React Build Fix & add missing files. (#3914),co-authered by: Himanshu Maurya <himanshumaurya09876>
+ambari,dbe5769f5a,True,False,AMBARI-26171: Ambari Admin React Implementation: Create/Clone Views Instances Page (#3892),
+ambari,a8d9dbda50,False,False,AMBARI-26181: Ambari Admin React Implementation: De-register Remote Cluster (#3890),
+ambari,8ef2492fe7,False,False,AMBARI-26180: Ambari Admin React Implementation: Register Remote Cluster #3889,
+ambari,4278154661,False,False,AMBARI-26179: Ambari Admin React Implementation:Edit Remote Cluster #3888,
+ambari,1f04aedb90,True,False,AMBARI-26178: Ambari Admin React Implementation: List Remote Cluster (#3887),
+ambari,b03e6fbf39,True,False,AMBARI-26170: Ambari Admin React Implementation: Edit Groups Page (#3882),
+ambari,cbf8dc466b,True,False,AMBARI-26174: Versions List Page (#3884),
+ambari,b14900b90f,True,False,AMBARI-26168: Ambari Admin React Implementation: Edit Users Page (#3881),
+ambari,168fdd3743,True,False,AMBARI-26169: Ambari Admin React Implementation: Add Groups Page (#3880),
+ambari,2edc825c73,True,False,AMBARI-26167: Ambari Admin React Implementation: Add Users Page (#3879),
+ambari,abe09bf033,True,False,AMBARI-26166: Ambari Admin React Implementation: List Users/Groups Pages (#3877),
+ambari,c4bf466f3f,True,False,AMBARI-26173: common-components for ambari admin implementation #3876,
+ambari,9aa815623f,True,False,Ambari-26172 ambari admin react implementation layouting (#3874),"* [AMBARI-26172] Ambari admin switchable experience for Angular and React application
+"
+ambari,3cdadc742b,False,False,Capacity Scheduler View: tolerant node label response parsing (#4150),"getNodeLabels assumed the ResourceManager node-label response was always a
+JSON string and chose the response shape from the stack version. That check
+(stackVersion >= 2.5) is unreliable: Number('3.2.0') is NaN, so 3-part
+versions silently fell through to the legacy branch.
+
+Extract normalization into QueueAdapter#parseNodeLabels, which:
+- parses only when the response is a string; accepts an already-parsed object
+- unwraps an optional nodeLabelsInfo wrapper
+- supports nodeLabelInfo (array or single object) and legacy nodeLabels
+- coerces exclusivity to a Boolean (true / ""true"" -> true)
+- derives the shape from the payload, not the stack version
+
+isNodeLabelsConfiguredByRM semantics are unchanged. Adds unit tests covering
+wrapper, JSON string, array, single-object, legacy, boolean/string
+exclusivity, malformed JSON, and empty responses."
+ambari,772caed773,False,False,AMBARI-26622 Fix missing mode in sudo.makedir for root (#4163),
+ambari,8e65dc3712,True,False,AMBARI-26620: Fix LDAPS end-to-end flow on Python 3 + Java 9+ (#4151),"Three bugs blocked the full LDAPS setup flow on Ambari 3.0:
+
+1. serverUtils.py: Encode POST body to bytes in perform_changes_via_rest_api()
+   Python 3's urllib requires bytes for request.data; json.dumps() returns str.
+
+2. setupSecurity.py: Same encoding fix for both POST bodies in sync_ldap()
+   Fixes 'POST data should be of type str' error during ambari-server sync-ldap.
+
+3. ambari-env.sh: Add --add-opens java.naming/com.sun.jndi.ldap=ALL-UNNAMED
+   Java 9+ module system blocked Spring LDAP's reflective access to
+   LdapCtxFactory, causing IllegalAccessError on LDAP login via the UI.
+
+Updated 8 sync_ldap unit test assertions in TestAmbariServer.py to expect
+bytes instead of str, keeping the test suite consistent with the fix.
+
+Fixes: ambari-server setup-ldap, sync-ldap --all, and LDAP UI authentication."
+ambari,0347dc4503,False,False,AMBARI-26596: Fixing fd leak during kerberizing (#4124),
+ambari,56fe81a786,False,False,[AMBARI-26616] Refresh rack topology mappings upon DataNode or NodeManager install (#4139),"* regenerate topology mappings on datanode install
+
+* regenerate topology mappings on nodemanager install
+
+* include datanodes and nodemanagers
+
+* fix indentation
+
+---------
+
+Co-authored-by: Anurag Goyal <anurag.g.goyal@oracle.com>"
+ambari,40ecc7eeaa,False,False,AMBARI-26569: Exclude legacy transitive dependencies causing runtime … (#4125),"* AMBARI-26569: Exclude legacy transitive dependencies causing runtime conflicts in server assembly
+
+* AMBARI-26570: Move transitive dependency exclusions from assembly to POM for better dependency management
+
+---------
+
+Co-authored-by: Jeff Almeida <jefferson.ramal@tecnisys.com.br>"
+ambari,6c950e82be,False,False,Update Node.js download URL to HTTPS (#4119),
+ambari,923bfccf94,False,False,AMBARI-26594: Stack upgrade issue related to null upgrade_id (#4121),Co-authored-by: kuashokk <ashok.aj.kumar@oracle.com>
+ambari,d51e88d3df,True,False,AMBARI-26593: Adding Hbase thrift as hbase component (#4122),
+ambari,57aa1b4d2d,False,False,AMBARI-26598: Don't execute dangerous metatool command when starting hiveserver2 (#4127),
+ambari,2f794b18ad,False,False,AMBARI-26614: Config and config-group changes are slow to propagate to agents on large clusters (#4135),"Reduce the work done on each config / config-group change and fix a config
+staleness issue uncovered while doing so.
+
+- Scope the agent-config push: when a config type changes, recompute/push only to
+  hosts whose installed components depend on (or whose service owns) that type
+  (ConfigHelper.getHostsAffectedByConfigTypes + AmbariManagementControllerImpl).
+  Types not owned by any installed service (e.g. cluster-env) still fan out to all
+  hosts. Host-set scoping only — each host's config payload content is unchanged.
+
+- Pre-resolve the changed cluster's desired configs on the request thread before the
+  parallel per-host recompute. Resolving them lazily inside the ForkJoinPool worker
+  (cachedClustersDesiredConfigs.computeIfAbsent(clusterId, id -> cl.getDesiredConfigs(false)))
+  runs outside the request's transaction/persistence context, so it reads the
+  pre-change committed snapshot and pushes the previous config value to agents — a
+  deterministic off-by-one that leaves a host one change behind until an
+  ambari-server/agent restart. Seeding the cache on the request thread (read-your-writes)
+  keeps the parallel recompute while making the workers never call getDesiredConfigs.
+
+- Scope config-group changes to the group's member hosts instead of recomputing
+  every cluster host (ConfigGroupResourceProvider + updateAgentConfigs(Cluster, List<Long>)),
+  with hostId-based group lookup. Covered by ConfigGroupResourceProviderTest.
+
+- Avoid redundant work per change: cache each cluster's desired configs once per batch,
+  drop unnecessary agent-payload sorting (ClusterConfigs) and orphaned unescape logic."
+ambari,b441aaa2c4,False,False,Bump org.apache.commons:commons-configuration2 in /ambari-agent (#3999),"Bumps org.apache.commons:commons-configuration2 from 2.8.0 to 2.10.1.
+
+---
+updated-dependencies:
+- dependency-name: org.apache.commons:commons-configuration2
+  dependency-version: 2.10.1
+  dependency-type: direct:production
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>"
+ambari,1bb91e914f,False,False,AMBARI-26599: Update the ambari-3.0.0 docs (#4131),
+ambari,ec1b8d651e,False,False,AMBARI-26568: Fixing IllegalArgumentException: argument src is null during schema upgrade (#4100),
+ambari,e92b1feab9,False,False,AMBARI-26563: Replace deprecated logger.warn() with logger.warning() (#4095),
+ambari,b5f05a2531,False,False,AMBARI-26561: add support for $.browser (#4091),"* AMBARI-26561: add support for $.browser
+
+* AMBARI-26561: add unit test"
+ambari,4a83f0f30c,False,False,AMBARI-26562: Fix UT failure in Kerberos Step2 Controller (#4092),
+ambari,7a9fb9300c,False,False,AMBARI-26560: Unable to execute alert because of mistakenly ambari-agent cache_dir (#4090),
+ambari,0b28cee86f,False,False,AMBARI-26559: compilation not working on trunk branch (#4089),
+ambari,765aef37ac,False,False,AMBARI-26311: postgresql-server should be installed even though ambari-server is configured with mysql (#3945),
+ambari,9b5e1a7424,False,False,AMBARI-26555: Password leaked for configurations at stack root (e.g. cluster-env.xml) (#4086),
+ambari,1222f31c36,False,False,AMBARI-26533: Ranger Admin Restart Deletes JDBC JAR When Installed on Same Host as Ambari Server (#4043),
+ambari,84feb0f4be,False,False,"AMBARI-26496 Multiple HTTP GET methods incorrectly consume entity, causing warning logs (#4015)",
+ambari,d5ef82a4b4,False,False,AMBARI-26552: Upgrade service version to Bigtop 3.4.0 (#4078),Co-authored-by: abjfh <3022044014@qq.com>
+ambari,31b5f06bb4,False,False,AMBARI-26000: Change admin_password to use str instead of unicode (#4080),
+ambari,1b20453c19,False,False,AMBARI-26537: Security: Remove command file json after execution of a task (#4045),Co-authored-by: vijgovin <vijayakumar.govindasamy@oracle.com>
+ambari,ae28e6e74d,False,False,AMBARI-26545: Fix rolling restart: use Response.readEntity(String) in ExecutionScheduleManager #4050,Signed-off-by: SANRAJ RAJENDRA BANDRE <sanraj.programming@gmail.com>
+ambari,d8e48a6fde,False,False,AMBARI-26529 Fix Kerberos admin session ajax failure (#4039),"* AMBARI-26529 Fix Kerberos admin session ajax failure and avoid unnecessary KERBEROS service deletion
+
+* AMBARI-26529 Added test case and removed Kerberos service check
+
+* Fixed spaces"
+ambari,9beddd723d,False,False,AMBARI-26538: Fix KeyError by initializing stack_version before use (#4046),
+ambari,3410983426,False,False,AMBARI-26530: Allow Jetty to serve symlinked resource files (#4041),
+ambari,0b5c95fedc,False,False,AMBARI-26531: Restore java_exec in infra_solr.py (#4042),
+ambari,749d3c2a99,False,False,AMBARI-26535: Fix apache rat-plugin check errors and web test failed (#4044),"* AMBARI-26523: fix apache rat-plugin check errors
+
+* fix test/karma caused after AMBARI-26519"
+ambari,1d060eb57c,False,False,AMBARI-26528: Add build.os_arch params to support aarch64 #4040,
+ambari,1b323d7820,False,False,AMBARI-26524: Fix inspect deprecations for Python 3.11 compatibility (#4034),
+ambari,ddabe51771,False,False,AMBARI-26523: Add missing logback.xml #4035,
+ambari,dafb41cece,False,False,AMBARI-26522 : Fix imports for collections (#4033),Co-authored-by: harshith gandhe <harshith@acceldata.io>
+ambari,fe47248ff9,False,False,AMBARI-26295: ambari-server start error: Caused by: java.lang.AbstractMethodError (#3943),"* AMBARI-26295: ambari-server start error: Caused by: java.lang.AbstractMethodError
+
+* Remove redundant hadoop.version
+
+* Remove duplicate dependency
+
+---------
+
+Co-authored-by: Wei-Chiu Chuang <weichiu@apache.org>"
+ambari,aba3023247,False,False,AMBARI-26520 : Fix deprecated usage string.uppercase (#4029),
+ambari,55c1d4f044,False,False,AMBARI-26517 : Avoid printing password during DB connection check (#4025),Co-authored-by: vijgovin <vijayakumar.govindasamy@oracle.com>
+ambari,9eb8998b13,False,False,AMBARI-26519: Additional check for public and local during 1st time initialization (#4028),
+ambari,0a50211247,False,False,Ambari-26513: Added Scrolling Functionality in Sidebar Navigation Using Flex,
+ambari,75d55aa317,False,False,AMBARI-25839: Reset user after RA HA wizard close (#3628),Co-authored-by: vijgovin <vijayakumar.govindasamy@oracle.com>
+ambari,257c928cff,False,False,AMBARI-26316: Add metrics for Agent Stomp and Api Stomp performance (#3949),
+ambari,b502653280,False,False,AMBARI-26516 : Ambari Agent hung when ambari server sends agent restart action (#4024),Co-authored-by: vijgovin <vijayakumar.govindasamy@oracle.com>
+ambari,c25cca84bb,False,False,AMBARI-26508: Multiple versions of ehcache.jar found in java class path (#4017),
+ambari,59e2ee843d,False,False,AMBARI-26495: Ambari server startup failure caused by incorrect spring-beans dependency version (#4014),
+ambari,514598711b,False,False,AMBARI-26479: Bump org.apache.commons:commons-compress from 1.21 to 1.26.0 in /ambari-agent (#4008),
+ambari,2029952cfb,False,False,AMBARI-26494: Ambari server failed to start due to database check failure (#4011),
+ambari,01fa7613c5,True,False,AMBARI-26489 Remove odpi-ambari-mpack #4005,
+ambari,22c70edec0,False,False,AMBARI-26471:Python test failures: X509_V_FLAG_NOTIFY_POLICY unsupported #4009,
+ambari,6e8e08645c,False,False,AMBARI-26466: WidgetResourceProviderTest.testUpdateResources fails due to Jakarta Persistence API update (#4010),Co-authored-by: yungh <yungh@nvidia.com>
+ambari,2ea8733c50,False,False,AMBARI-26475:Two Ambari WebUI Tests failures (#4002),
+ambari,0073f1492c,False,False,AMBARI-26474: Fix ambari server py test (#4007),
+ambari,21d82e7652,False,False,AMBARI-26461 addendum (#4006),
+ambari,59983d84e3,False,False, AMBARI-26476:Precommit failed due to checkstyle error (#4003),
+ambari,f84346edb5,False,False,AMBARI-26463: AmbariHandlerListTest.testRemoveViewInstance NPE (#3988),
+ambari,552c6e4869,False,False,AMBARI-25814: Bump commons-io:commons-io from 2.8.0 to 2.14.0 in /ambari-agent (#3992),"Bumps commons-io:commons-io from 2.8.0 to 2.14.0.
+
+---
+updated-dependencies:
+- dependency-name: commons-io:commons-io
+  dependency-version: 2.14.0
+  dependency-type: direct:production
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>"
+ambari,52b070bcd6,False,False, AMBARI-26470: Bump org.codehaus.groovy:groovy-all in /ambari-project (#3991),"Bumps [org.codehaus.groovy:groovy-all](https://github.com/apache/groovy) from 2.1.8 to 2.4.21.
+- [Commits](https://github.com/apache/groovy/commits)
+
+---
+updated-dependencies:
+- dependency-name: org.codehaus.groovy:groovy-all
+  dependency-version: 2.4.21
+  dependency-type: direct:production
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>"
+ambari,2ce11be191,False,False,Bump org.apache.derby:derby in /ambari-project (#3990),"Bumps org.apache.derby:derby from 10.12.1.1 to 10.17.1.0.
+
+---
+updated-dependencies:
+- dependency-name: org.apache.derby:derby
+  dependency-version: 10.17.1.0
+  dependency-type: direct:production
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>"
+ambari,3b50178096,False,False,AMBARI-26448: Update org.springframework:* to 6.0.23 (#3993),
+ambari,5691c2d5a4,False,False,AMBARI-25598. Fix parameter error in the toString() of the ServiceComponentRequest file.(743294668)(THOMAS TAO) (#3270),Co-authored-by: taoyuxin <taoyuxin@inspur.com>
+ambari,c91fa77dd6,False,False,"AMBARI-26460: module java.base does not ""opens sun.nio.fs"" to unnamed module (#3996)",Co-authored-by: yungh <yungh@nvidia.com>
+ambari,e83c05e622,False,False,AMBARI-26474: Fix ambari server py test (#3995),
+ambari,f0e4372592,False,False,AMBARI-26458: Maven -DskipSurefireTests does not skip Java tests (#3997),Co-authored-by: yungh <yungh@nvidia.com>
+ambari,afde37a25a,False,False,AMBARI-26449:Update org.postgresql:postgresql to 42.3.9 #3994,
+ambari,7a9fee5fe0,False,False,AMBARI-26453: change to 3.1.0.0-SNAPSHOT (#3986),
+ambari,e94d90f5b7,False,False,[AMBARI-26456]Dependency org.mockito:mockito-inline version is not unique (#3987),
+ambari,010af8c571,True,False,AMBARI-26438: Ambari capacity view add failed (#3983),
+ambari,5aadc37951,False,False,AMBARI-26462: Alluxio-site-properties.xml does not pass validation (#3985),
+ambari,c4f571c543,False,False,"AMBARI-26461: NotAMock Argument should be a mock, but is: class java.lang.Class. (#3984)",
+ambari,c01aec3b5e,False,False,AMBARI-26454: Two source code files don't have Apache license text #3982,
+ambari,f114a9034d,False,False,AMBARI-26444: Build is broken: infra_solr.py:172:1: SyntaxError: Unexpected indentation (#3980),Co-authored-by: yungh <yungh@nvidia.com>
+ambari,76095ecbbf,False,False,AMBARI-26443. Failed to execute goal frontend-maven-plugin on MAC M1 (#3979),
+ambari,977469b9f5,False,False,AMBARI-26440. trunk does not compile (#3978),
+ambari,0b66697c93,False,False,AMBARI-26357: Errors occur when compiling ambari after upgrading jetty (#3964),"* Errors occur when compiling ambari after upgrading jetty
+* Remove some duplicate content
+
+(cherry picked from commit f91792606d48a74cc6cce9dbf2bcd904e7fdbc21)
+"
+ambari,d5645e887f,False,False,AMBARI-26185: Upgrade commons-collections to resolve CVEs (#3936),
+ambari,14fb532df3,True,False,AMBARI-26296: Fix security related issues after spring upgrade (#3951),"* fix
+
+* AMBARI-26296: fix security related issues after spring upgrade
+
+(cherry picked from commit bbebe40af2366a4ee4a26979271185d4c2cb7244)
+"
+ambari,195d864bc5,False,False,AMBARI-26294: upgrade JPA (#3935),"(cherry picked from commit 837640d6c3760d77ab425ca426fc9d55d8bcb0d4)
+"
+ambari,89764d1f98,False,False,AMBARI-26293: upgrade guice to 6.0 (#3933),"* AMBARI-26293: upgrade guice to 6.0
+
+(cherry picked from commit e2fdaf8f8d3f4cd29ffd1a90db70e94ec0576dbb)
+"
+ambari,2aece240fb,False,False,AMBARI-26292:  Upgrade jetty version to 2.1 (#3932),"(cherry picked from commit 46f82c6faf3367b0cd127aa285a9792fbec661be)
+"
+ambari,f1dfbfc486,False,False,AMBARI-26288:Preliminary upgrade of Spring and Jetty dependencies (#3930),"(cherry picked from commit 33e36f8f06fd4beb85d6dd72ecfaa84634f27497)
+"
+ambari,bf141bcc61,False,False,"Revert ""AMBARI-26428: Fix Ambari Server Startup Failure with Jetty SSL and Mu…"" (#3976)",This reverts commit 4f2c450b25483b5c176a1e5d3a780b8ab6a63373.
+ambari,4f2c450b25,False,False,AMBARI-26428: Fix Ambari Server Startup Failure with Jetty SSL and Multiple SAN Entries (#3974),
+ambari,0a4f27c048,False,False,AMBARI-26427: Handling Translation for Ranger TagSync Component (#3973),
+ambari,31b07eeef3,False,False,AMBARI-26426: Hosts failed to delete message is missing (#3972),
+ambari,55c2ba1ac8,False,False,AMBARI-26252: Service autostart checkbox display issue #3965,
+ambari,0f5c1406d6,False,False,AMBARI-26341: Fix Batch restart not worked (#3962),
+ambari,26666c7d2e,False,False,AMBARI-26192: Ambari checkbox issue #3959,
+ambari,74c8abd4d4,False,False,AMBARI-26338: Fix Rocky Linux 9 RPM Package Compatibility by Removing… (#3961),* AMBARI-26338: Fix Rocky Linux 9 RPM Package Compatibility by Removing Outdated PowerPC .so file
+ambari,348567f892,False,False,AMBARI-26337: Fix Ambari Metrics java home and JVM options (#3960),
+ambari,eb9261f19e,False,False,AMBARI-26310: Refactor zoo.cfg.j2 to Align with Python3 Migration (#3944),
+ambari,5b39079f2f,False,False,AMBARI-26334: Fix execute_db_connection_check failed error (#3958),
+ambari,ab88c1bfb9,False,False,AMBARI-26322: Centralize dependency versions in properties #3954,
+ambari,7293343398,False,False,AMBARI-26328: Fix Zeppelin can't start error (#3957),
+ambari,e525497ef2,False,False,AMBARI-26326: Fix Hive installation failures due to missing dependencies and Java version compatibility issues (#3956),
+ambari,3a4bbd832c,False,False,AMBARI-26323: Ambari Component Installation Failure After Commons-Col… (#3955),* AMBARI-26323: Ambari Component Installation Failure After Commons-Collections Upgrade
+ambari,ce246f35c6,False,False,AMBARI-26320: Fix jersey conflict error when ambari server start (#3953),
+ambari,b090bdab5c,False,False,AMBARI-26319: Fix rpm build failed problem (#3952),
+ambari,f5897620c6,False,False,AMBARI-26306: Bumpup logback to 1.5.16(latest) due to CVE's (#3940),
+ambari,7cc99b90a7,False,False,AMBARI-26307: Knox SSO fails to login into Ambari (#3941),* AMBARI-26307: Knox SSO fails to login into Ambari
+ambari,fb80b2252d,False,False,AMBARI-26305: Setting up Hive's xms config (#3939),
+ambari,ebf95d0d4b,False,False,AMBARI-26304 : User authentication fails for previously sync'd LDAP / AD based users (#3938),"Issue: User authentication fails for previously sync'd LDAP / AD based users.
+
+Cause: the authentication-key was being split before checking if the authentication type required is local or remote based, hence it fails with a NullPointerException.
+
+Changes made: Updated the implementation to add a check for auth type before adding split for authentication-key
+
+Co-authored-by: Vishal Suvagia <vishalsuvagia@apache.org>"
+ambari,1e04da6248,False,False,"Revert ""AMBARI-26304 : User authentication fails for previously sync'd LDAP / AD based users""","This reverts commit 9ea678128c59d1fc3627e106713ede8b39cba326.
+"
+ambari,9ea678128c,False,False,AMBARI-26304 : User authentication fails for previously sync'd LDAP / AD based users,"Issue: User authentication fails for previously sync'd LDAP / AD based users.
+
+Cause: the authentication-key was being split before checking if the authentication type required is local or remote based, hence it fails with a NullPointerException.
+
+Changes made: Updated the implementation to add a check for auth type before adding split for authentication-key
+"
+ambari,ab6c075863,False,False,AMBARI-26185: Upgrade commons-collections to resolve CVEs (#3936),
+ambari,8330c6b731,False,False,AMBARI-26055: Add alluxio support (#3934),"* add alluxio service
+
+Co-authored-by: jialiang <jialiangcaimd@gmail.com>
+
+* fix license
+
+---------
+
+Co-authored-by: jialiang <jialiangcaimd@gmail.com>"
+ambari,8588b763e3,False,False,AMBARI-26286: refactor(ambari-ruff): convert .format() to f-strings #3927,"AMBARI-26286: refactor(ambari-ruff): convert .format() to f-strings
+"
+ambari,893eaa22f4,False,False,AMBARI-26279: ambari-agent prints logs that netstat command not found #3928,
+ambari,191300255e,False,False,AMBARI-26277:fix kerberos encryption error (#3926),
+ambari,85f0de8784,False,False,AMBARI-26276: fix hdfs web service check (#3925),
+ambari,07dbaffa58,False,False,AMBARI-25848 : Need to update org.codehaus.jackson:jackson-mapper-asl dependency (#3922),"Issue: Need to update org.codehaus.jackson:jackson-mapper-asl dependency.
+
+Cause: the library has been moved to com.fasterxml.jackson.core » jackson-databind,
+hence to keep up with the newer versions need to update the library dependency.
+
+Changes made: to update the jackson-mapper-asl dependency to jackson-databind and the required library version upgrades
+
+Co-authored-by: Vishal Suvagia <vishalsuvagia@apache.org>"
+ambari,ae7daf3e99,False,False,AMBARI-26275: NoClassesFoundToAnalyzeException when compiling ambari with jdk17 #3924,
+ambari,a8df589f85,False,False,AMBARI-26273: Add Oceanbase Support to Ambari MySQL DDL #3921,Co-authored-by: tongxiaojun <tongxiaojun@gmail.com>
+ambari,32ad6c4fa2,False,False,AMBARI-26271: Invalid parameter was provided when using shell.call in HostInfo.py #3919,
+ambari,b39fa9db4e,False,False,"AMBARI-26249: Addendum, adjusting the location of creating directory code (#3920)",
+ambari,77be49bda8,False,False,AMBARI-26269: Fix regex pattern flag position in ambari_jinja2 filters #3917,"* AMBARI-26269: Fix regex pattern flag position in ambari_jinja2 filters
+---------
+
+Co-authored-by: tongxiaojun <tongxiaojun@gmail.com>
+"
+ambari,29ba9b6931,False,False,AMBARI-26268: Remove default value for ambari-java-home in ambari-server.py to fix setup handling #3915,"Co-authored-by: tongxiaojun <tongxiaojun@gmail.com>
+"
+ambari,c7477b244e,True,False,AMBARI-26238: Add Ambari Java Home configuration for JDK 17 in Ambari… (#3891),"* AMBARI-26238: Add Ambari Java Home configuration for JDK 17 in Ambari server
+"
+ambari,e6eac53bd0,True,False,AMBARI-26233: Fix ambari-env.sh after jdk upgrade (#3873),"* fix ambari agent env after jdk upgrade
+"
+ambari,144733567f,False,False,AMBARI-26222: Fix ClientConfigResourceProviderTest & PreUpgradeCheckResourceProviderTest& ExecutionSchedulerTest& AmbariProxiedUserDetailsServiceTest,
+ambari,a269f647f6,False,False,AMBARI-26221: Fix StackAdvisorCommandTest error，remove unnecessary code. (#3865),
+ambari,e056035cae,False,False,AMBARI-26220: Fix ConfigureClusterTaskTest Unexpected method calls: ClusterConfigurationRequest.getRequiredHostGroups() error (#3864),fix AsyncCallableServiceTest Unexpected method calls: Callable.call() error
+ambari,ce650dbd97,False,False,AMBARI-26215: Fix BlueprintConfigurationProcessorTest and others (#3863),* AMBARI-26215: Fix BlueprintConfigurationProcessorTest and others
+ambari,057fe9c7d2,False,False,Ambari-26211: Fix TaskActionScheduler test failed (#3861),"* AMBARI-26211: Fix TaskActionScheduler test failed
+"
+ambari,51de3d6c75,False,False,AMBARI-26212: Fix checkstyle error (#3862),
+ambari,5d5ddf6680,False,False,AMBARI-26203: Fix annotation processing issue in ConfigurationTest after JDK 17 upgrade (#3859),"* AMBARI-26203: Fix testAllPropertiesHaveMarkdownDescriptions failed
+
+"
+ambari,5bc472866f,False,False,AMBARI-26204: Migrate RecommendationResourceProviderTest from EasyMoc… (#3860),* AMBARI-26204: Migrate RecommendationResourceProviderTest from EasyMock to Mockito
+ambari,bffc22a7e3,True,False,AMBARI-26142: JDK17 support for Ambari Co-authored-by: Mohammad Arshad <arshad@apache.org> (#3851),
+ambari,5262967ff6,False,False,AMBARI-26270: Add quicklink of hiveserver2 web ui #3918,
+ambari,a89f761ac4,False,False,AMBARI-26255: fix can't add capacity-scheduler views (#3913),
+ambari,5020de09a5,False,False,AMBARI-26207: Metrics sortable not work #3912,
+ambari,23e6b63b1d,False,False,AMBARI-26251: tooltip display issue #3911,
+ambari,9df3a16735,False,False,AMBARI-26147: Add Ruff integration to ambari  (#3908),"* add ruff check files
+* add formatted code"
+ambari,3e2a22535d,False,False,AMBARI-26248: Timeline Service Reader failed to start if hbase is not installed #3904,
+ambari,0290c9a0c6,False,False,AMBARI-26257: Create new Configuration Group now worked #3907,
+ambari,9f1ca0b686,False,False,AMBARI-26253: Can't download all client configs (#3906),
+ambari,09f00f24dd,False,False,Update the KEYS File,
+ambari,9d47292a59,False,False,AMBARI-26247: convert .format() to f-strings for ambari-contrib #3903,
+ambari,7f69af0dff,False,False,AMBARI-26249: Timeline Service v2 failed to start because of unable to create leveldb state store directory #3905,
+ambari,a659232a88,False,False,AMBARI-26245: refactor(ambari-agent): convert .format() to f-strings (#3902),
+ambari,6fef294092,False,False,AMBARI-26244: convert .format() to f-strings for ambari-server #3901,
+ambari,09b77db2ee,False,False,AMBARI-26243: refactor: convert .format() to f-strings #3899,
+ambari,91c885add0,False,False,AMBARI-26241: _threadlocal has no uid because it is always None #3898,
+ambari,99630e03e0,False,False,AMBARI-26240: Fix alter dispatcher (#3896),
+ambari,8553ad22d4,False,False,AMBARI-26236: The database password character type requirement is too few (#3883),"* The database password character type requirement is too few
+* Add more special characters, and add UT for this case
+* Update test case"
+ambari,c4b8f7d8a2,False,False,AMBARI-26205: Dropdown menu flex layout overflow #3895,
+ambari,8df31e52cf,False,False,AMBARI-26239: Fix OozieUtils (#3894),* AMBARI-26239: Fix OozieUtils
+ambari,a297895f02,False,False,AMBARI-26195: Ambari database page not wokring after JQ upgrade #3885,
+ambari,09c1a4d1f6,False,False,AMBARI-26235: Unable to check firewalld status when setup ambari #3878,
+ambari,0d0d4216a2,False,False,AMBARI-26184: Resolve snakeyaml 1.12 CVE #3869,
+ambari,6d032e87f5,False,False,AMBARI-26234: ClusterNotFoundException in stage Confirm Hosts during deploying a cluster #3875,
+ambari,db515684b5,True,False,AMBARI-26232 There will be failure when executing shell.py and wrong order of imports for WidgetResourceProvider.java (#3872),"* There will be failure when executing shell.py
+* Wrong order of imports for WidgetResourceProvider.java
+* Fix issue of test failure"
+ambari,e278b33d72,False,False,Validate xml file to remediate vulnerablity. Contributed by Bhavya Hoda <bhavyahoda@microsoft.com>,"(cherry picked from commit d9652e4611ea36208d5f748028b3a9cd980e6edb)
+"
+ambari,8122a0084f,False,False,fix xss vulnerability. Contributed by Nikhil Daf <Nikhil.Daf@microsoft.com>.,"(cherry picked from commit 3c8cc171c55ca1a4ee24badefc527e4cbafd7bf4)
+"
+ambari,028e591870,True,False,"Fix Ambari Spoofing Vulnerability,cherry pick from: aa531afa81.",
+ambari,62818c7d92,False,False,AMBARI-26201: Add server link for ZK Admin server #3856,AMBARI-26201: Add server link for ZK Admin server #3856
+ambari,aab0b5d296,False,False,AMBARI-26202: Fix metrics CVE (#3857),AMBARI-26202: Fix metrics CVE #3857
+ambari,048f42c673,False,False,AMBARI-26200: Stack and versions page display issue after JQ upgrade (#3858),AMBARI-26200: Stack and versions page display issue after JQ upgrade #3858
+ambari,de45755264,False,False,AMBARI-26199: Style rendering error #3855,
+ambari,731e4a9828,False,False,AMBARI-26198: Time range selector not automatically hide #3854,
+ambari,f60bbf06ef,False,False,AMBARI-26194: Ambari host page action button can't work #3853,
+ambari,278a7bfcca,False,False,AMBARI-26197: Add Distro Dependency to Ambari Agent (#3852),* AMBARI-26197: Add Distro Dependency to Ambari Agent
+ambari,0fe551a5cc,False,False,AMBARI-26191: Fix Ambari Server Parallel Compilation and Packaging Issue (#3850),* AMBARI-26191: Fix Ambari Server Parallel Compilation and Packaging Issue
+ambari,830074b32a,False,False,AMBARI-26187: Ambari cluster deployment is encountering a blockage #3849,
+ambari,8433094284,False,False,AMBARI-26186 : Add Java 17 support to getJavaVersion method (#3848),Signed-off-by: Mohammad Arshad <arshad@apache.org>
+ambari,f819566e3c,False,False,AMBARI-26183: Fix Redirection Issue of cluster creation flow (#3847),Signed-off-by: Mohammad Arshad <arshad@apache.org>
+ambari,75f245dd62,False,False,AMBARI-26146 Fix some test failures caused by Jquery upgrade,
+ambari,3af5d6ba10,False,False,[AMBARI-24140] HBASE SHELL : Excess Zookeeper and Hadoop logging issue (#3835),"* Hbase shell excess logging issue
+
+Co-authored-by: Himanshu Verma <himanshuverma@MBP-C2V6V0GG2L.local>"
+ambari,b3cfd49331,False,False,Fix RockyLinux-8 support (#3842),"Co-authored-by: LiQin <liqin@keendata.com>
+Signed-off-by: Mohammad Arshad <arshad@apache.org>"
+ambari,447bcd4d5f,False,False,AMBARI-25289 Upgrade Jquery and Bootstrap to latest versions (#3770),Upgrade Jquery and Bootstrap to latest versions
+ambari,b6a31856aa,False,False,[AMBARI-26076] Upgrade net.sf.ehcache to 3.10.0 (#3825),
+ambari,7182923813,False,False,AMBARI-26144: handling java.lang.NumberFormatException for input string (#3838),
+ambari,5d1e4e872f,False,False,AMBARI-26139 : Add host and user to the tagsync log's file name (#3834),
+ambari,864a0eb15c,False,False,AMBARI-26141: Handling module 'status_params' has no attribute 'router_pid_file' (#3836),
+ambari,c09bcdefcc,False,False,AMBARI-26138 : Fix the Ambari java test failures related to TestUsers (#3832),
+ambari,f92219341b,False,False,AMBARI-26136 : Remove input.config-hdfs.json.j2 from DFSRouter script (#3830),
+ambari,8187490655,False,False,AMBARI-26132: Building ambari-admin will enter the testing phase #3826,
+ambari,86fa6670f4,False,False,AMBARI-26129: Remove hive.load.data.owner from hive configuration (#3828),
+ambari,2e23e28b2f,False,False,AMBARI-26102:Add validation for Download CSV on Admin==>Kerberos tab (#3824),
+ambari,57232107ef,False,False,AMBARI-26133: Add RockyLinux-9 support (#3827),* AMBARI-26133: Add RockyLinux-9 support
+ambari,1d9cb118c1,False,False,AMBARI-26122:Security tool reports vulnerability CVE-2016-2183. (#3820),
+ambari,b7f2de0446,False,False,AMBARI-26125: Fix rpm packaging errors for ambari-web and ambari-views (#3821),* AMBARI-26125: Fix rpm packaging errors for ambari-web and ambari-views
+ambari,3e91f1249b,False,False,AMBARI-26093: Fix Kerberos Jinja2 Template Error Blocking Kerberos Client Installation and hash error (#3793),
+ambari,2e4cbb3e3c,False,False,AMBARI-26126: Add openEuler-22.03 support (#3822),
+ambari,d7afab0c59,False,False,AMBARI-26130: Add mysql8 support for hive in Ambari (#3823),"* Add mysql8 support for hive in Ambari
+
+
+---------
+
+Co-authored-by: guow34 <guow34@chinaunicom.cn>"
+ambari,5aa5048fbb,False,False,AMBARI-25971: Add yarn TimelineService V2 and Registrydns support (#3786),
+ambari,831d589b3b,False,False,AMBARI-26113: Switch the PhantomJS used by Karma tests to chromium-browser (#3809),
+ambari,2cbf3fcc15,False,False,AMBARI-26114: Configure Chromium Browser in Jenkins file for Ambari (#3810),"* AMBARI-26114: Configure Chromium Browser in Jenkins file for Ambari
+"
+ambari,98b4cb0189,False,False,AMBARI-26107: Migrate away from DOMNodeInserted to MutationObserver (ambari-admin) (#3819),
+ambari,1908c13d0f,False,False,AMBARI-26121: Fix Python3 compilation error when packaging Ambari on CentOS 7 (#3818),AMBARI-26121: Fix Python3 compilation error when packaging Ambari on CentOS 7 (#3818)
+ambari,b868d097ad,False,False,"AMBARI-26120:When selecting all hosts in install wizard step 6 page, the disabled host should be excluded (#3817)",
+ambari,411be3ada1,False,False,AMBARI-26119: Add dependency python3-distro for ambari-server #3816,
+ambari,32b91bbbf2,False,False,AMBARI-26118: Fix the default SSL Ciphers of port 8440/8441 are too weak issue #3815,
+ambari,badf86c2e8,False,False,"Revert ""AMBARI-26099. Ambari Common Stomp Module AttributeError (#3798)"" (#3814)",This reverts commit 69ed31c19c32531621056f0a55b16975e911ca2f.
+ambari,fa16a47215,False,False,AMBARI-26109 : Adding DFSRouter via 'Actions Button' in HDFS summary page (#3807),Co-authored-by: ananysin <=ananysin@visa.com>
+ambari,69ed31c19c,False,False,AMBARI-26099. Ambari Common Stomp Module AttributeError (#3798),
+ambari,6e354a7a55,False,False,AMBARI-26115: $PYTHONPATH was not correctly resolved. #3811,
+ambari,3647351663,False,False,AMBARI-26116 : Command script path is not correct for DFSRouter (#3812),
+ambari,e1217f0d59,False,False,fix bootstrap.py RunCommand from python to python3 (#3808),
+ambari,5093e24f2c,False,False,Initial setup for Router: Included all the changes required for router installation and start. This PR also takes care of multiple router configurations (#3804),Co-authored-by: ananysin <=ananysin@visa.com>
+ambari,15035e40b7,False,False,AMBARI-26111: Adjust code sequence in ‘ambari-agent/src/main/python/ambari_agent/InitializerModule.py’ to prevent code error (#3806),Co-authored-by: lijie0203 <lijie@qishudi.com>
+ambari,e050e18e5a,False,False,feat: fix test failed (#3805),
+ambari,3271fa9462,False,False,AMBARI-26100: Fix all python script file to python3 (#3799),* fix: python script file to python3
+ambari,9f7dcc51c7,False,False,AMBARI-26107: Migrate away from DOMNodeInserted to MutationObserver (#3801),"* AMBARI-26107: migrate away from DOMNodeInserted to MutationObserver
+
+Co-authored-by: zrain <2296342883@qq.com>
+
+* Update ambari-web/app/views/main/service/info/metrics_view.js
+
+Co-authored-by: zrain <2296342883@qq.com>
+
+---------
+
+Co-authored-by: zrain <2296342883@qq.com>"
+ambari,dd179db745,False,False,fix ambari-server install faild and ambari-server setup error on RockyLinux8.10 (#3802),
+ambari,d91f7a4079,False,False,AMBARI-25883: init function of InitializerModule called twice #3656,
+ambari,7901ba57ca,False,False,AMBARI-26012: Document how to report security issues (#3759),
+ambari,23e64e5931,False,False,"AMBARI-26103: Remove google analytics, as per ASF Privacy Policy.",
+ambari,2c2917aaeb,False,False,AMBARI-26104: [fix][doc] Correcting spelling mistakes #3752,"Signed-off-by: zhangwd3 <zhangwd3@asiainfo.com>
+Co-authored-by: zhangwd3 <zhangwd3@asiainfo.com>"
+ambari,aef70a95b5,False,False,AMBARI-26105: Fix TestPortAlert.py unit test failures in Ambari agent due to Python 2 to 3 upgrade (#3800),
+ambari,b8c2d009f0,False,False,AMBARI-26049: Fix type error in ambari port alert (#3772),
+ambari,616e48363d,False,False,AMBARI-26094: Enhance error logging for run function in Ambari shell script (#3794),Co-authored-by: jialiang <jialiangcaimd@gmail.com>
+ambari,bb91d0822a,False,False,"AMBARI-26088: Upgrading Ambari Bigtop Stack ZK to Zookeeper 3.7.2, Enhancing Servic… (#3788)","* Upgrading Ambari Bigtop Stack ZK to Zookeeper 3.7.2, Enhancing Service Functionality
+
+---------
+
+Co-authored-by: jialiang <jialiangcaimd@gmail.com>"
+ambari,ed20fd2df2,False,False,AMBARI-26074:Upgrade logback core and logback classic to 1.2.13 (#3791),
+ambari,7409f510ec,False,False,AMBARI-26098: Stomp test cases failed (#3797),AMBARI-26098: Stomp test cases failed (#3797)
+ambari,33cc0b0eaa,False,False,AMBARI-26097: Implement Git Version Control for Ambari Jenkinsfile (#3796),"* AMBARI-26097: Implement Git Version Control for Ambari Jenkinsfile
+
+---------
+
+Co-authored-by: jialiang <jialiangcaimd@gmail.com>"
+ambari,811a7bd5da,False,False,AMBARI-25892:NamedTasksSubscriptions and NamedTasksSubscribeListener print logs frequently (#3661),
+ambari,e8104f0a11,False,False,AMBARI-26096: Fix Ranger script file to python3,Fix Ranger script file to python3
+ambari,9743c79440,False,False,AMBARI-26090: Add Livy as Individual Service to Ambari Bigtop Stack (#3790),"* feat: Add Livy service to Ambari Bigtop stack (#1)
+
+feat: Add Livy service to Ambari Bigtop stack
+
+Co-authored-by: Carmen Blaine <carmenblaine@gmail.com>
+
+* Remove Hive as a dependency from Livy
+
+* removed SPARK STS as start up dependency for Livy
+
+---------
+
+Co-authored-by: Paul Yakovlev <yvpavel@gmail.com>
+Co-authored-by: Carmen Blaine <carmenblaine@gmail.com>
+Co-authored-by: carmenblaine3 <87210471+carmenblaine3@users.noreply.github.com>"
+ambari,0c0623fb11,False,False,AMBARI-26087: Update Component Versions to Align with Ambar Bigtopstack 3.3.0 and Bigtio 3.3.0 Release (#3789),
+ambari,71f9f01564,False,False,AMBARI-26061 : Add password validation criteria for ambari local users (#3776),
+ambari,e96595dfa1,False,False,AMBARI-26081 : Fix TestConfigs python test case failures in Ambari (#3785),
+ambari,9df863bb1b,False,False,AMBARI-26009: Add Rocky8 operating system support (#3758),
+ambari,1fb531c31e,False,False,AMBARI-25928: Continuous increase of websocket connections in Ambari web UI (#3783),
+ambari,d51e6c97cf,False,False,AMBARI-26070: Ambari throws SyntaxWarnings after moving to Python3 (#3781),
+ambari,119a3b3c70,False,False,"Revert ""fix: resolve python3 compiler warnings (#2) (#3781)""","This reverts commit ed9a149fb7e07ab032778410a5c7d3b558e1ee20.
+"
+ambari,ed9a149fb7,False,False,fix: resolve python3 compiler warnings (#2) (#3781),
+ambari,69c402c928,False,False,AMBARI-26068: Fix python3 type error on trunk reader and  collections.Mapping (#3780),
+ambari,99ccb2f8bb,False,False,AMBARI-25929: Add ranger 2.4 support in ambari bigtop 3.3 stack (#3778),
+ambari,2956b8eb61,False,False,AMBARI-26062: Fix python3 type encoding error on configs script (#3777),
+ambari,541953e531,False,False,AMBARI-26056: Add ranger kms support (#3775),
+ambari,35fbf98b50,False,False,"Revert ""AMBARI-25985 Remove PhantomJs headless browser. (#3760)""","This reverts commit 48de4b94d3b4751858a3770cc79779e0b53e0cff.
+"
+ambari,5f95ec6c60,True,False,AMBARI-26000: Make Ambari supports Python3 environment (#3751),"* AMBARI-26000 support python3 on trunk
+* remove yum since it's not supported in py3
+* 1.fix shell decode error
+2.fix sudo encoding error
+3.remove redunant get_encoded_string
+* remove duplicate import
+* fix bugs
+* update ambari metrics to python3
+* fix review comment
+
+Co-authored-by: jialiang <2510095164@qq.com>
+Co-authored-by: jialiang <jialiangcaimd@gmail.com>
+
+Signed-off-by: Mohammad Arshad <arshad@apache.org>"
+ambari,af54c417bb,False,False,AMBARI-26047: Update Ambari-2.7.8 release docs,
+ambari,eb803f2a81,False,False,Updating KEYS for Ambari,
+ambari,39bda71b43,False,False,AMBARI-26014: Ambari Functional test execution is failing. (#3761),Signed-off-by: Mohammad Arshad <arshad@apache.org>
+ambari,48de4b94d3,False,False,AMBARI-25985 Remove PhantomJs headless browser. (#3760),"PhantomJS is a headless web browser scriptable with JavaScript. The package is no longer maintained and does not even support ES6 features of Javascript.
+Chrome launched ChromeHeadless which works very similar to PhantomJs. The fix will require Karma to use ChromeHeadless as the web browser instead of PhantomJs
+
+How was this patch tested?
+Ran test cases for ambari-web and it gives the desired reports.
+
+Please review Ambari Contributing Guide before opening a pull request.
+
+Karma Amabri web admin chrome headless
+
+Remve phantom js package
+
+Co-authored-by: Hassija, Vanshu <vhassija@visa.com>
+Signed-off-by: Mohammad Arshad <arshad@apache.org>"
+ambari,d439b21334,False,False,AMBARI-25995: Resolve mutate related graphs for hbase & ams-hbase (#3747),Signed-off-by: Mohammad Arshad <arshad@apache.org>
+ambari,23881f2357,False,False,AMBARI-25997: Improvement and Bug Fix in ambari_server.properties.py (#3749),
+ambari,9a3104b305,False,False,AMBARI-25912: use LinkedBlockingQueue in AgentsRegistrationQueue for performance improvement (#3672),
+ambari,57076e5d34,False,False,AMBARI-25986: Upgrade Ambari hadoop dependency version (#3739),
+ambari,4a626dde45,False,False,AMBARI-25988: Fix outdated ember-collection dependency (#3741),
+ambari,9d82894832,False,False,AMBARI-25989: Remove not supported modules from views (#3742),
+ambari,1ef1b62934,False,False,AMBARI-25987: Enable Spark to use hadoop native libraries for better performance (#3740),
+ambari,bf37e14195,False,False,AMBARI-25977: Increase default value of phoenix.mutate.maxSizeBytes from 100 MB to 255 MB (#3728),Signed-off-by: Brahma Reddy Battula <brahma@apache.org>
+ambari,91814da92a,False,False,AMBARI-25981: zeppelin cannot download interpreter dependencies (#3733),
+ambari,7d16925c9e,False,False,AMBARI-25970: Fix incorrect ambari infra-solr service config (#3723),
+ambari,1496541d3c,False,False,AMBARI-25953 Upgrade postgresql from 42.2.2 to 42.3.8 (#3707),Signed-off-by: Brahma Reddy Battula <brahma@apache.org>
+ambari,cdece724ba,False,False,AMBARI-25952 Bump spring-security-core from 5.7.2 to 5.7.8 (#3705),Signed-off-by: Brahma Reddy Battula <brahma@apache.org>
+ambari,a0eb5316f7,True,False,AMBARI-25949 regionserver graceful start/stop should be compatible for hbase 2 (#3702),
+ambari,8f95e64ac1,False,False,AMBARI-25975: Grafana upgrade to 9.x caused many issues in metrics grafana dashboards. (#3727),Signed-off-by: Brahma Reddy Battula <brahma@apache.org>
+ambari,1b058186c5,False,False,AMBARI-25960: Add component grafana dashboards in ambari metrics (#3712),"Copied dashboards from https://github.com/apache/ambari/tree/branch-2.7/ambari-server/src/main/resources/common-services/AMBARI_METRICS/0.1.0/package/files/grafana-dashboards/HDP as it is.
+
+Signed-off-by: Brahma Reddy Battula <brahma@apache.org>"
+ambari,5e70fbf5f7,False,False,AMBARI-25968: Fails to compile ambari-admin (#3722),
+ambari,675fca0eb5,False,False,AMBARI-25965: Upgrade service version to Bigtop 3.3.0 (#3718),"* AMBARI-25965: Upgrade service version to Bigtop 3.3.0
+
+* remove service_advisor.py"
+ambari,2b2def6e9c,False,False,[AMBARI-24976] List Ozone as file system service (dsen) (#2675),
+ambari,d830222968,False,False,AMBARI-25940: Ambari grafana ambari-server-jvm dashboard loading fails (#3708),Signed-off-by: Brahma Reddy Battula <brahma@apache.org>
+ambari,2ec4b055d9,False,False,AMBARI-25941: Metrics Grafana Datasource plugin is not loading (#3709),
+ambari,f128a5c129,False,False,AMBARI-25945: Sync batch size in ambari metrics collector and ams hbase (#3710),
+ambari,b97e1389b2,False,False,AMBARI-25934: Add support for Ambari Infra in Ambari Server Bigtop Stack (#3696),
+ambari,f09c81edb2,False,False,AMBARI-25894: Missing file service_advisor.py in  some serivces (#3677),"* AMBARI-25894: Missing file service_advisor.py in some serivces
+
+* remove -Dhdp.version"
+ambari,afe45ecba8,False,False,AMBARI-25863: Fix a problem where the 'supported-refresh-commands' Element in configuration files for service was invalided (#3646),
+ambari,2eb8a57108,False,False,AMBARI-25944: Update dashboard definition when dashboard version is changed (#3698),
+ambari,1bb4a2a7eb,False,False,AMBARI-25932: fix wrong config file name in spark service advisor (#3695),"* AMBARI-25932: fix wrong config file name in spark service advisor
+
+* Trigger CI/CD
+
+* refactor spark2 related variable name to  spark
+
+* fix
+
+* remove livy2 in spark advisor ,cause it not supported in bigtop 3.2 stack
+
+* remove spark sac and atlas related code,cause we haven't integrated Atlas yet."
+ambari,7d047f5330,False,False,AMBARI-25946: Fix CI/CD error for Ambari WebUI Tests (#3699),"* AMBARI-25946: Fix CI/CD error for Ambari WebUI Tests
+
+Signed-off-by: Brahma Reddy Battula <brahma@apache.org>"
+ambari,23b26c3bdc,False,False,AMBARI-25827. Not able to tune the config 'hbase.regionserver.global.memstore.size' from Ambari (#3692),
+ambari,c0072cd54c,False,False,AMBARI-25897: fix default value in hive-site.xml (#3664),
+ambari,94375bc7c7,False,False,AMBARI-25917: Missing theme.json in HDFS/YARN/MR (#3678),
+ambari,b71dcd435f,False,False,AMBARI-25921: Remove configuration about phoenix from HBase (#3682),
+ambari,7593bedae0,False,False,AMBARI-25920: Fix ambari server build failed due to ambari-serviceadvisor version (#3679),
+ambari,e9aa7bad74,False,False,AMBARI-25915: The quicklink of Solr is not display (#3675),
+ambari,12cd0fa728,False,False,AMBARI-25914: Solr startup failed beacause of starting before Zookeeper (#3674),
+ambari,803d5196f7,True,False,AMBARI-25913: Align version of Ambari Metrics (#3673),"* AMBARI-25913: Align version of Ambari Metrics
+
+* revert unexpected changes
+
+* Fix import error
+
+* Update property: min_ambari_metrics_hadoop_sink_version"
+ambari,1ceb8cbf20,False,False,"AMBARI-25884: Set Keytab, Check keytab and Remove Keytab operations failing on few clusters (#3657)",Signed-off-by: Brahma Reddy Battula <brahma@apache.org>
+ambari,0d0f093b58,False,False,AMBARI-25856: Resolve Spring Core dependency [swagger maven plugin] (#3665),Signed-off-by: Brahma Reddy Battula <brahma@apache.org>
+ambari,e68b7d3988,False,False,AMBARI-25887: Disable host encode for existing hive database when export blueprint configuration (#3659),
+ambari,9f1addb411,False,False,AMBARI-25886: Blueprint fails to select configurations (#3658),
+ambari,f1b2fa26ed,False,False,AMBARI-25788: Ambari server keeps generating keytabs even with KerberosServerAction#OperationType.CREATE_MISSING option. (#3587),Signed-off-by: Brahma Reddy Battula <brahma@apache.org>
+ambari,d81000f5a5,False,False,AMBARI-25882 Fix clusterId NPE error on service operation execution (#3655),Co-authored-by: xiaoxiao <caixiaoliang@zto.com>
+ambari,d26b7307af,False,False,AMBARI-25878: Fix TopologyManagerTest after merging AMBARI-25186 (#3653),
+ambari,fe486686f0,False,False,AMBARI-25877: Fix test configuration files used by ServicePropertiesTest (#3652),
+ambari,99f5d5a01e,False,False,AMBARI-25874: Fix AlertTargetResourceProviderTest to work after merging AMBARI-25300 (#3651),
+ambari,93281444fb,False,False,AMBARI-25870: Upgrade Swagger to 1.6.2+ for avoiding NoSuchMethodError (#3649),
+ambari,9d7b91f84a,False,False,AMBARI-25869: Upgrade TestContainers for fixing functional tests (#3648),
+ambari,d091dadf80,False,False,AMBARI-25857: Ambari Metrics should in embedded mode when HDFS isn't installed (#3644),
+ambari,71830a0515,False,False,AMBARI-25855: DataNode should stop after Ambari Metrics Collector (#3642),
+ambari,1f2aa1b22e,False,False,AMBARI-25853: 'hbase.zookeeper.quorum' was wrong for Ambari-Metrics in embedded mode (#3641),
+ambari,0a672bfdc0,False,False,AMBARI-25852: Change Kafka metrics_reporters param setup logic (#3640),
+ambari,2d2e775ca3,False,False,AMBARI-25842 : Update Angular version in Ambari . (#3630),
+ambari,5e032d456a,False,False,AMBARI-25838: Add kafka_listeners to kafka to fix startup failures when kerberos enabled (#3627),
+ambari,04dcfc6484,False,False,AMBARI-25835: Fix alerts for BIGTOP-3.2.0 stack (#3625),
+ambari,1cc0987233,False,False,AMBARI-25836: Delete unused files in the BIGTOP stack directory (#3626),
+ambari,3c41f479c1,False,False,AMBARI-25833: An error occurs when HBase service check is run for the first time after Kerberos is enabled (#3623),
+ambari,1022f373dc,False,False,AMBARI-25832: Fixed permission denied error while running ZooKeeper service check (#3624),
+ambari,abb9a37029,True,False,AMBARI-25831: Remove unnecessary suffix for service display name (#3622),
+ambari,4d8a031be7,False,False,[AMBARI-25824] Fix the widget.json for the Host CPU Wait IO % (#3620),
+ambari,a4d8695753,True,False,AMBARI-25800: Add AMBARI-METRICS to common-services (#3616),
+ambari,4f160d2fd8,False,False,AMBARI-25820: Update Spark and Flink versions to be consistent with Bigtop (#3613),
+ambari,31112b655f,False,False,AMBARI-25817 : Fix DDLTests.testVerifyMySQL and DDLTests.testCompareMySQL Ambari test failures (#3614),Signed-off-by: Brahma Reddy Battula <brahma@apache.org>
+ambari,27fa2e0956,False,False,AMBARI-25818: Set default value for jdk.version in ambari-serviceadvisor (#3612),Signed-off-by: Brahma Reddy Battula <brahma@apache.org>
+ambari,8d267fe257,False,False,AMBARI-25802: Add group functionality is not working for Mysql8 (#3600),Signed-off-by: Brahma Reddy Battula <brahma@apache.org>
+ambari,b31aca984e,False,False,AMBARI-25787: upgrade gson version to 2.9.0 (#3604),Signed-off-by: Brahma Reddy Battula <brahma@apache.org>
+ambari,1cf94e93b4,False,False,AMBARI-25805 : Fix Ambari CVE velocity-1.7.jar (#3607),
+ambari,b24cd6962d,False,False,AMBARI-25785 : upgrade jackson-databind to resolve CVEs (#3605),Signed-off-by: Brahma Reddy Battula <brahma@apache.org>
+ambari,a6f63a41b6,False,False,AMBARI-25804. Update the ambari-2.7.7 docs.,"(cherry picked from commit a90d3199475707f9c71b44bb31a2f2278a847d30)
+"
+ambari,363cc260c0,False,False,AMBARI-25719: Fail to enable kerberos due to NullPointerException and HostNotFoundException (#3589),
+ambari,20e0b96070,True,False,AMBARI-25789: Add stack version suffix for BIGTOP packages (#3590),
+ambari,0525500e9a,False,False,"[AMBARI-25624] ""Creating Kerberos keytabs"" takes too long (#3588)","Signed-off-by: Brahma Reddy Battula <brahma@apache.org>
+"
+ambari,37e4146b28,False,False,Ambari-25786: Disable URL credential autocomplete by default (#3586),
+ambari,9aea0cc074,False,False,AMBARI-25425: Recommendations API error during cluster creation wizard (#3583),
+ambari,1ccc503865,False,False,"AMBARI-25632: Verify custom queries with ""IN"" clause for ORA-01795 issue (#3585)",
+ambari,feeb1135dd,False,False,AMBARI-25445: VDF registration fails with SunCertPathBuilderException (#3584),
+ambari,0a781a9483,False,False,AMBARI-25419: Add option to disable URL credential auto-update behaviour (#3582),
+ambari,a103423b3e,False,False,AMBARI-25630: Kerberization of the big cluster using Blueprints takes too much time (#3578),
+ambari,c352ed87f6,False,False,AMBARI-25421: SI Start failing when enabled from Hive>Configs tab (#3508),
+ambari,b5294cbe51,False,False,AMBARI-25573: Ambari Metrics save as JSON/CSV use custom fileName instead of default name fixed (#3576),
+ambari,3e3ab3f3b7,False,False,AMBARI-25629: For kerberos service check IN clause must be split into batches (#3575),
+ambari,9780d3f817,False,False,AMBARI-25627: ORA-01795 error when querying hostcomponentdesiredstate table on large cluster (#3574),
+ambari,fb752e20e3,False,False,AMBARI-25552: Improve stack-trace disablement on HTTP 500 error response from the server (#3573),
+ambari,f7d5cb242e,False,False,AMBARI-25576: Primary key duplication error during flushing alerts from alerts cache (#3572),
+ambari,a3afb5c290,False,False,AMBARI-25590: Ambari Get Hosts API returning empty json (#3571),
+ambari,fb1ce6ad9d,False,False,AMBARI-25639: StackOverflowError appears on MethodArgument*Exception during stomp message handling (#3569),
+ambari,3d89f6e507,False,False,AMBARI-25353: Seeing an error stack when running an API call against Ambari server (#3568),
+ambari,201f5a596c,False,False,AMBARI-25634: Code cleanup: Remove AgentResource class as it is not needed anymore (#3566),
+ambari,da0091b9ce,True,False,AMBARI-22827: DB Cleanup scripts are using IN clauses (#3565),
+ambari,9c465c30f4,False,False,AMBARI-25621: Ambari soft alert never become hard (#3561),
+ambari,6a5287ffb1,False,False,AMBARI-25612: Ambari stops alert notices dispatching on unhandled exception inside (#3560),
+ambari,d7c5abee90,False,False,AMBARI-25610: No warning message at changing repo name to an invalid one (#3559),
+ambari,916bc3a724,False,False,AMBARI-25609: sysUpTime field is populated with invalid value during SNMP trap creation (#3558),
+ambari,6c123a7918,False,False,AMBARI-25608: Timezone data is outdated (#3557),
+ambari,9e168f462c,False,False,AMBARI-25393: Not able to register new HDP version in Ambari without GPL with Local Repository (#3496),
+ambari,c63e96628e,False,False,AMBARI-25434: No Validation error on UI for an 'Unauthorized' repo url (#3563),
+ambari,78ba9ceebb,False,False,Update KEYS file. Preparing for 2.7.7 release.,
+ambari,4da2e3112f,False,False,AMBARI-25411: Cannot use HTTPS repourl and VDF url (#3564),
+ambari,11aadf25ee,False,False,AMBARI-25601: Ambari with AMS HA unable to change metrics collector for metrics providing on collector fail (#3556),
+ambari,f12431c035,False,False,AMBARI-25604: During blueprint deploy tasks sometimes fail due to KeyError (#3555),
+ambari,47987c99bf,False,False,AMBARI-25602: Bump org.apache.hadoop up in fast-hdfs (#3554),
+ambari,15deda580e,False,False,AMBARI-25586: File/Directory Permission can't be auto refreshed after modified (#3553),
+ambari,4714032a3f,False,False,AMBARI-25568: The 'NodeManager RAM Utilized' metric in the heatmap of YARN does not show the unit (#3551),
+ambari,519201d961,False,False,AMBARI-25565: ConfigHelper.java logging consumes most server logs for clusters with many hosts (#3550),
+ambari,3807eed237,False,False,AMBARI-25781: Fix the Zookeeper AdminServer start faild. (#3552),Co-authored-by: Yuping Fan <coderfyp@gmail.com>
+ambari,81d94c6e6e,False,False,AMBARI-25589: When hearbeat is lost sometimes start/stop tasks can hang for a long time (#3539),
+ambari,5d0084fb59,False,False,AMBARI-25493: Ambari - Application Test Script Detected (#3534),
+ambari,db5b0b79e5,False,False,AMBARI-25520: Insecure Transport : Weak SSL Cipher and weak protocol (#3533),
+ambari,01dd596025,True,False,AMBARI-25495: Extend the set of headers from server's response (#3532),
+ambari,e0b5c42319,False,False,AMBARI-25450: Filter auth info in Ubuntu repo (#3523),
+ambari,327116c09f,False,False,AMBARI-25441: HDP-GPL field is not available in version registration page but present in edit page (#3515),
+ambari,b9f98b2cdd,False,False,AMBARI-25433: Adding VDF fails with paywalled repos/urls (#3512),
+ambari,a12ffb1c3b,False,False,AMBARI-25398: Textareas in configuration page can be resized beyond its container border limit (#3549),
+ambari,27fbf2b356,False,False,AMBARI-25523: Ambari UI keeps loading at step3 while adding the new namespace for HDFS for the second time (#3547),
+ambari,d6451dcc1e,False,False,AMBARI-25546: To prevent negative float and NaN value in heatmap metrics page (#3546),
+ambari,9847d23c51,False,False,AMBARI-25545: Downloaded zip-file name shows empty in the fileview (#3545),
+ambari,4ccc0f6611,False,False,AMBARI-25551: NodeManager doesn't work after adding a new host to a patch upgraded cluster (#3543),
+ambari,4ca49bbd7a,False,False,"AMBARI-25526: Typo in the ""NameNode"" turn off maintenance mode dialog box (#3542)",
+ambari,087c85238f,False,False,AMBARI-25487: Change authentication method from get to post (#3541),
+ambari,86d9f77ca1,False,False,AMBARI-25485: Change authentication method from get to post (#3540),
+ambari,63ba039104,False,False,"AMBARI-25494: Ambari - Unsafe third-party link (target=""_blank"") (#3538)",
+ambari,b201789e74,False,False,AMBARI-25486: Configs page not loading after Ambari upgrade (#3537),
+ambari,d5f9ad1d71,False,False,AMBARI-25489: On adding new VDF the Base URLs are not auto populated (#3535),
+ambari,9987530966,False,False,AMBARI-25472: Disable autocomplete on login screen (#3536),
+ambari,778752c959,True,False,AMBARI-25518: DB connection details in API calls (#3531),
+ambari,c787037e67,False,False,AMBARI-25500: Hive Service Check Fails if the trustStorePassword has Special character $ (#3530),
+ambari,6a9458e2b0,False,False,AMBARI-25783: Fix CI tests failure on Jenkins (#3548),
+ambari,7e9140cabb,False,False,AMBARI-25481: Customize Widget Threshold validation issue (#3529),
+ambari,0bc9adeeec,False,False,AMBARI-25465: Postgresql service naming convention changed on SUSE 12 SP2 (#3528),
+ambari,dbd2f46ee1,False,False,AMBARI-25469: Bad UTF encoding on Alert listener receiver (#3527),
+ambari,23ccd58508,False,False,AMBARI-25454: API exception on trying to assign permission to user group with custom Ambari Views (#3526),
+ambari,b01a819b09,False,False,AMBARI-25459: Ambari doesn't show versions page after invalid repo was added (#3525),
+ambari,1c867efd96,False,False,AMBARI-25447: Multiple filter conditions not working in WFM view (#3522),
+ambari,2393b4cad8,False,False,AMBARI-25413: Ambari is changing the truststore permission from 444/644 to 640 (#3521),
+ambari,ef88386109,False,False,AMBARI-25448: Mask credentials during install step (#3520),
+ambari,f21fc3b387,False,False,AMBARI-25426: Error while Validating Coordinator xml in Workflow Manager View (#3519),
+ambari,33509ce7f3,False,False,AMBARI-25424: Failed to edit workflow from Ambari workflow Manager while accessing Ambari UI over Knox (#3517),
+ambari,e8fe72e145,False,False,AMBARI-25440: Server sets blueprint_provisioning_state for component to finished before start command execution (#3516),
+ambari,635b7c164e,False,False,AMBARI-25439: XSS vulnerability for repo check hint (#3514),
+ambari,85aeb8129f,False,False,AMBARI-25436: Unable to uncheck 'hidden' checkbox in ambari stackVersions page (#3513),
+ambari,a33b424772,False,False,AMBARI-25779: Ambari server spi build error (#3524),
+ambari,cc043487e9,False,False,AMBARI-25153: Ambari web hangs at first step installation wizard (#3506),
+ambari,56bb9703bf,False,False,AMBARI-25409: Support basic auth for repositories (#3504),
+ambari,e87e2b6565,False,False,AMBARI-25410: Add autocomplete for all repos url for login and password (#3503),
+ambari,fa5875564a,False,False,AMBARI-25156: /var/log/messages gets filled with unhandled Python exception (#3499),
+ambari,bfe07cdd6b,False,False,AMBARI-25341: SmartSense API call fails with Unsupported Media Type (#3510),
+ambari,0ce483c3a6,False,False,AMBARI-25360: Disable Kerberos failed at hive with CNF exception (#3493),
+ambari,c79e80b678,False,False,AMBARI-25414: Configure heartbeat timeout (#3507),
+ambari,dcd9b12a0a,False,False,AMBARI-25412: Remove all tags from logger service methods in ambari-contrib (#3505),
+ambari,5946cd5625,False,False,AMBARI-25406: Upgrade dependency on org.quartz-scheduler:quartz:2.2.1 in Ambari (#3502),
+ambari,60231efa58,False,False,AMBARI-25404: Remove dependency on commons-beanutils:commons-beanutils:jar:1.9.3 in Ambari (#3501),
+ambari,e54256d10b,False,False,AMBARI-25396: cross-site scripting vulnerability on Ambari hosts (#3500),
+ambari,d1cb2cb025,False,False,AMBARI-25391: Ambari logging Grafana Password in ActionQueue.py (#3497),
+ambari,0189283b4e,False,False,AMBARI-25390: Disable indexing in /resources endpoint and sub-directory (#3495),
+ambari,6f7c4b3958,False,False,AMBARI-25382: Issues with Views in ambari when User Logs In from KNOX/LDAP and the username has spaces and Camel Case Letters (#3494),
+ambari,09c1c10860,False,False,AMBARI-25387: Ambari-Web UI hosts Tab is vulnerable to XSS attack (#3491),
+ambari,379c98e84f,False,False,AMBARI-25384: Ambari Files View is Vulnerable to XSS attack (#3490),
+ambari,364437479e,False,False,AMBARI-25385: Reduce cluster creation request processing time (#3489),
+ambari,b03daeb950,False,False,AMBARI-25361: Unable to import Workflow into Workflow Manager Due to Script Error (#3488),
+ambari,1623fab83b,False,False,AMBARI-23469: HostCleanup.py script is failing with AttributeError: 'NoneType' object has no attribute 'get' (#3487),
+ambari,1eadf08258,False,False,AMBARI-25777: Service Issues in Host Checks incompatible with Centos7 when hosts registered (#3484),
+ambari,c09b6bc401,False,False,AMBARI-25333: Regenerate keytab generates empty keytab file if no file present in cache (#3486),
+ambari,fa9e846e55,False,False,AMBARI-9016: Ambari API uses HTTP Header Content-Type:text/plain when… (#3481),
+ambari,60248d232b,False,False,AMBARI-25349: Move Ambari metrics to guava 28.0-jre (#3492),
+ambari,493de2d30d,False,False,"AMBARI-25776: The ""Database Connectivity Warning"" is incorrectly reported when Hive is installed in the initial cluster (#3483)",
+ambari,2b80356c8b,False,False,AMBARI-25329: Ambari breadcrumbs xss vulnerability (#3482),
+ambari,2df20478fd,False,False,AMBARI-24992: Ambari Upgrade from 2.6.2.2 to 2.7.1.0 fails in Schema upgrade phase due to long certificate (#3480),
+ambari,7bf8e3bf3b,False,False,AMBARI-25305: Ambari UI gets into corrupt state after installing a cluster (#3479),
+ambari,ad91fac235,False,False,AMBARI-25313: Upgrade dependency on com.mchange:c3p0:jar:0.9.5.2 in Ambari Server (#3478),
+ambari,2d4a401a71,False,False,"AMBARI-25181: Host registration through Ambari UI failed with an error ""Unsupported Media Type"" (#3477)",
+ambari,ffc21c477b,False,False,AMBARI-25303: Cluster Information Page URL is broken (#3476),
+ambari,05c826ec1a,False,False,AMBARI-25300: Improper Error Handling when user creates a duplicate alert (#3475),
+ambari,283bc3b35f,False,False,AMBARI-25295: Ambari Server Error on submitting EU (#3474),
+ambari,8883fbc9af,False,False,AMBARI-25288: Copy File Operation in Filesview is overwriting the file (#3473),
+ambari,68c6dd7c6b,False,False,AMBARI-25725 : upgrade bootstrap.min.js to resolve CVEs (#3357),Signed-off-by: Brahma Reddy Battula <brahma@apache.org>
+ambari,288f5cd130,False,False,"AMBARI-25290: Custom timeout ignored, python script has been killed due to timeout after waiting 2700 secs during upgrade (#3468)",
+ambari,4830adb9bc,True,False,"AMBARI-25175: Start, Stop, Service Check and other request actions using PUT/POST from Ambari UI do not respond when tried via Knox TP (#3467)",
+ambari,200d78bd2c,False,False,AMBARI-25283: Ambari UI evaluates Javascript embedded in user input w… (#3466),
+ambari,5af6e562c2,False,False,AMBARI-25280: Improper error handling when managing Ambari users (#3465),
+ambari,7756ca87e4,False,False,AMBARI-25277: Security Concern as ambari-server.log and ambari-agent.log shows cleartext passwords (#3464),
+ambari,5e49f6237e,False,False,AMBARI-25318: Regenerate Key tabs action is missing from Service Action list (#3463),
+ambari,e7cffb0cae,False,False,AMBARI-25275: Changes in Yarn Capacity Scheduler is requesting for restart of Resource Manager (#3462),
+ambari,8bcaf5c60c,False,False,AMBARI-25273: Ambari-server uninstall removes ambari-python-wrap even when agent is still installed (#3461),
+ambari,a4d579c67a,False,False,AMBARI-25201: check acting users password on change password request (#3444),
+ambari,440fb4e938,False,False,AMBARI-25235: Add a sysprep configurations to run conf-selects only a… (#3441),
+ambari,15b27258cd,False,False,AMBARI-25227: Unable to move Hive metastore from one node to another (#3437),
+ambari,506470c670,False,False,AMBARI-25379 Upgrade AMS Grafana version to 6.4.2 (#3472),
+ambari,206ee2cb68,False,False,AMBARI-25771: Upgrade Spark for BIGTOP to be compatible with bigtop-select (#3454),
+ambari,2c48c3b604,False,False,AMBARI-25767: Upgrade Flink for BIGTOP to be compatible with bigtop-select (#3460),
+ambari,453b37cdbd,False,False,AMBARI-25405 Remove dependency on com.fasterxml.jackson.core:jackson-databind:2.9.6-2.9.9.1 in Ambari (#3469),
+ambari,b5ecc35764,False,False,AMBARI-25772: Upgrade Zeppelin for BIGTOP to be compatible with bigtop-select (#3455),
+ambari,bf9b1d0a25,False,False,AMBARI-25774: Fix warn `java.nio.file.NoSuchFileException: /etc/security/clientKeys/all.jks` (#3457),
+ambari,432767772a,False,False,AMBARI-25773: Upgrade HBase for BIGTOP to be compatible with bigtop-select (#3456),
+ambari,6eb600b40c,False,False,"AMBARI-25294: Druid requires HDFS_CLIENT to be co-hosted, doesn't recognize ONEFS_CLIENT (#3459)",
+ambari,d5c59de71b,False,False,AMBARI-25357: Hive Service Check fails without proper error message (#3458),
+ambari,b400cc79f6,False,False,AMBARI-25268: implement configurable password policy for Ambari users (#3450),
+ambari,0c98622399,False,False,AMBARI-25248: Hive service check is failing after moving Hive Metastore from node to another using system tests (#3447),
+ambari,a59a032724,False,False,AMBARI-25249: Ambari UI quicklinks (#3446),
+ambari,b0fab7504a,True,False,AMBARI-25243: Tez/MR service check fails with ClassNotFoundException LzoCodec during host ordered upgrade (#3445),
+ambari,368f6d5bff,False,False,"AMBARI-25234: Ambari audit log shows ""null"" user when executing an API call as admin (#3443)",
+ambari,649760789e,False,False,AMBARI-25184: configs.py cannot set an empty property value (#3442),
+ambari,e59f751b01,False,False,"AMBARI-25167: HDFS Summary Dashboard does not show ""TOTAL FILES + DIRECTORIES"" properly (#3438)",
+ambari,309a61def9,False,False,AMBARI-25332: Kerberos keytab regeneration working slow (#3436),
+ambari,852d46387f,False,False,AMBARI-25210: ONEFS installation via blueprint fails (#3434),
+ambari,011e752b6a,False,False,AMBARI-25186: Kerberos Client is unnecessarily installed via Blueprints when kerberos-env/kdc-type is none (#3432),
+ambari,b53f84230e,False,False,AMBARI-25198: MYSQL connector exception while upgrading Ambari (#3431),
+ambari,1ed055fc55,False,False,AMBARI-25770: Fix service alert for Zookeeper (#3453),
+ambari,630d726ad1,False,False,AMBARI-25272: Ambari UI default Ajax Timeout is 3 minutes but some operations in server can take more than that (#3451),
+ambari,9c8c40740e,False,False,AMBARI-25252: Disable directory Indexing at /resources (#3449),
+ambari,ae9cbef792,False,False,AMBARI-25766: Upgrade Hive for BIGTOP to be compatible with bigtop-select (#3435),
+ambari,c73a88e4d4,False,False,AMBARI-25386. dfs_ha_initial_* properties should be removed during upgrade. (#3448),
+ambari,790cb72a3d,False,False,AMBARI-25187: Kerberos operations are shown in service action dropdown when not needed (#3440),
+ambari,baead3e698,False,False,AMBARI-25204: Ambari returns stack trace in HTML doc when an error occurs retrieving details for an Ambari View resource that does not exist (#3439),
+ambari,e39be67fae,False,False,"AMBARI-25164: Make Rack ""Config Refresh"" behaviour is the same as 2.7 (#3412)",
+ambari,f94e502c06,False,False,AMBARI-25159: http.strict-transport-security change does not take affect (#3422),
+ambari,6d871987f0,False,False,AMBARI-25214: Moving resource manager does not update yarn.resourcemanager.address property (#3433),
+ambari,cc65bce97d,False,False,AMBARI-25200: Ambari returns stack trace in HTML doc when an error occurs retrieving details for a user resource that does not exist (#3430),
+ambari,ddd61d3f71,False,False,"AMBARI-25199: Ambari does not update ""dfs.namenode.lifeline.rpc-address"" during Namenode move operation (#3429)",
+ambari,df1e7503bd,False,False,AMBARI-25311: FinalizeKerberosServerAction timeout has to be configurable (#3404),
+ambari,d5cb2d7f61,False,False,AMBARI-25765: Upgrade tez for BIGTOP to be compatible with bigtop-select (#3427),
+ambari,d03bb0cff2,False,False,AMBARI-25760: Fix fail to start Namenode for BIGTOP stack after introduce bigtop-select (#3417),
+ambari,6cec971417,False,False,AMBARI-25203 Updated jackson-databind to 2.9.8 and boucycastle libs to 1.61 (#3428),
+ambari,c3c98390e9,False,False,AMBARI-25182: Add 'hadoop.kms.authentication.zk-dt-secret-manager.enable' property during multiple Ranger KMS (#3424),
+ambari,f18be4c5e2,False,False,AMBARI-25172: XSS - cross site scripting vulnerability (#3425),
+ambari,6603b96f6d,False,False,AMBARI-25196: HDFS Service Checking with an ClassNotFound Error in Ambari WFManager view (#3426),
+ambari,7f8eebe231,False,False,AMBARI-25185: Chrome and Firefox browsers are crashing while opening Ambari UI (#3423),
+ambari,7907221ac8,False,False,"AMBARI-25158: Dashboard is unable to load . Common console error : ""SEVERE TypeError: widgetGroups is undefined"" (#3400)",
+ambari,30973fb766,False,False,AMBARI-24483: Timeline v2 HBase Does Start After Upgrade Due to Missing System Queue (#3399),
+ambari,d67a2c5ca3,False,False,AMBARI-24453: Ambari stack hook changes to create HDFS users and groups in workload cluster that has only HDFS client (#3398),
+ambari,53ace110eb,False,False,AMBARI-25763: Upgrade Solr for BIGTOP to be compatible with bigtop-select (#3421),
+ambari,939918d5d6,False,False,AMBARI-25762: Fix CI failure on Jenkins (#3418),
+ambari,22940a8257,False,False,AMBARI-25729: Add support for Mysql 8.x (#3413),
+ambari,fe97683527,False,False,AMBARI-25734 :: CLUSTER.USER is able to perform actions through api calls (#3388),
+ambari,63521eb7a5,False,False,AMBARI-25399: Add hive PAM support for service check and alerts (#3407),
+ambari,5fc20b85f7,False,False,AMBARI-25124: ambari-audit.log entries span multiple lines (#3396),
+ambari,dee3b46f82,False,False,AMBARI-25613: Fix ConcurrentModificationException in HostRequest.getPhysicalTaskMapping (#3395),
+ambari,3783617d9e,False,False,"AMBARI-24402: HBase Configuration page fails to load while UI Deploy when Ranger, KMS are not selected and service configurations are entered in a particular order (#3397)",
+ambari,0c03cd4880,False,False,AMBARI-25296: alert_ldap_password for Hive service check does not allow single-quotes (#3403),
+ambari,721a000402,False,False,AMBARI-25749: Introduce bigtop-select to BIGTOP stack (#3381),
+ambari,9395539d1d,False,False,AMBARI-25269: HiveServer2 Interactive Process alert triggered in HA setup (#3401),
+ambari,90a19d9f85,False,False,AMBARI-24548: Allow skipping Hive Metastore schema creation for sysprepped cluster (#3380),
+ambari,76dc9fbe7b,False,False,AMBARI-25739: Encode space when creating directory via webhdfs (#3372),
+ambari,a96fa7f5c8,False,False,AMBARI-25754 Ambari server build is failing due to checkstyle issues (#3392),
+ambari,4d3d3bd342,False,False,AMBARI-25220 Provide an option to print Hadoop Topology (#3390),
+ambari,3c3fc9d359,False,False,AMBARI-25282 Prevent Auth error for hbck (#3391),
+ambari,3baaa39b52,True,False,AMBARI-25752: Remove deprecated hooks in BIGTOP folder (#3386),
+ambari,288e1193d6,False,False,AMBARI-25753: Web should not support enabling nameNode federation if hosts number is less than 4 (#3387),
+ambari,c2059078f6,False,False,AMBARI-25748: HDFS Service Check Fails in NameNode HA cluster (#3378),
+ambari,e6576c8c4d,False,False,AMBARI-25731: HdfsResource didn't chown again when reupload local file in resource_management (#3365),
+ambari,92d5ed3599,False,False,AMBARI-25751: Update README.md for dev-support/docker/centos7 (#3384),
+ambari,5db16cda6e,False,False,AMBARI-25747: 500 Server Error Occurrs When Access to /api/stomp/v1/xxx/xxxx/xhr_send (#3377),signed-off by brahma@apache.org
+ambari,d320c19451,False,False,AMBARI-25746: Use docker container to build Ambari on dev-support centos7 (#3376),
+ambari,ed723a36e4,False,False,AMBARI-25744: MapReduce Actions Menu Lacks Service Check Button (#3375),
+ambari,4947817660,False,False,AMBARI-25733 Make JDK8 the minimum requirement (#3367),
+ambari,8eb5b0fb69,False,False,AMBARI-25737: Update pom.xml to ignore dependency-reduced-pom.xml for maven-shade-plugin (#3371),
+ambari,9dbd69657c,False,False,AMBARI-25742: Hosts in step 2 of ResourceManager HA Wizard cannot be displayed correctly (#3374),
+ambari,60834d5e35,False,False,AMBARI-25740: Fails to enable NameNode HA in BIGTOP 3.2.0 cluster (#3373),
+ambari,8a1d1e72a5,False,False,AMBARI-25736: Fix BIGTOP stack_advisor Invalid (#3370),
+ambari,cefedd56b8,False,False,AMBARI-25231 Replace deprecated hadoop commands (#3368),
+ambari,0b66f23e03,False,False,AMBARI-25735: Fix build failure on Ambari Agent due to maven-shade-plugin version (#3369),
+ambari,281af01fb4,True,False,AMBARI-25732: Introduce BIGTOP stack (#3366),"* AMBARI-25732: Introduce BIGTOP stack
+
+* Fix errors and update dev-support docker files for centos7
+
+* sync code from bigtop-pr-1014
+
+* disable fail raise when stack packages is not defined
+
+* add license header and add exclude dir for rat check
+
+* add license header and add exclude dir for rat check
+
+* add rebuild-ambari.sh
+
+* add license header
+
+* change name
+
+* update scripts
+
+* update dev-support readme file"
+ambari,102ceaa702,False,False,AMBARI-25727:Update slf4j version to 2.0.0 (#3359),Co-authored-by: Patel <bhavipat@visa.com>
+ambari,7d8c44b63f,False,False,AMBARI-25723. Enable squash and merge in GitHub PR (#3348),"* AMBARI-25723. Enable squash and merge in GitHub PR
+
+* Update according to Brahma's comments."
+ambari,26d630becf,False,False,AMBARI-25722: Remediation of log4j dependency’s (#3346),"Signed-off-by: Brahma Reddy Battula <brahma@apache.org>
+Signed-off-by: Wei-Chiu Chuang <weichiu@apache.org>
+Signed-off-by: Viraj Jasani <vjasani@apache.org>"
+ambari,14ef27e7dd,False,False,AMBARI-25716 : Bump up Httpclient to 4.5.13 to resolve CVEs (#3351),
+ambari,d615b2ff9d,False,False,AMBARI-25715 : Upgrade ant to 1.10.11 to resolve CVEs (#3347),
+ambari,cc203b7ad6,False,False,AMBARI-25713 : Upgrade commons-io to 2.8.0 to resolve CVEs (#3339),
+ambari,44662ee269,False,False,AMBARI-25705. Bump spring to 5.3.22 to address the CVE (#3336),
+ambari,f4d4ffb5b6,False,False,AMBARI-25718: Fix build failure on Ambari Admin (#3341),
+ambari,f2d7c4e556,False,False,AMBARI-25714 :  Upgrade commons-compress to 1.21 to resolve CVEs,
+ambari,dd8fc6ef81,False,False,AMBARI-25712 Avoid running timezoneUtils #detectUserTimezone tests to unblock precommit build,
+ambari,8866bd2558,False,False,AMBARI-25711 Resolve broken build by updating import order of HostStateEntity,
+ambari,6c0aa136db,False,False,AMBARI-25696 Update Apache Ambari site doc (santal) (#3324),Change-Id: Iab50ab0682b7ec32341879ee8b0aaedb9f467b94
+ambari,33e9367156,False,False,[AMBARI-25683] Adding PGP Public Key to KEYS file (bekisz) (#3320),
+ambari,8e663b2679,False,False,[AMBARI-25631] Correct the import order in HostStateEntity.java,"This change correct the import order to fix the error when run
+checkstyle.
+"
+ambari,24dbed27b9,False,False,AMBARI-25516. Missing @Override on 91 methods (#3198) (rickyma via dgrinenko),
+ambari,a42d52f799,True,False,[AMBARI-25208] : Enable/Disable HBase Cross Cluster Replication (without common-service changes for trunk) (#3014) (virajjasani via dgrinenko),
+ambari,77b5af4ae5,False,False,"AMBARI-25517. Should not use '!=' to compare 'Long hostId' in HostStateEntity, which could lead to unforeseen problems (#3199) (rickyma via dgrinenko)",
+ambari,c575567b8b,False,False,[AMBARI-25499] Outdated bower version causes Ambari build to fail (#3196) (csaltos via dgrinenko),
+ambari,2cf36ba960,False,False,"AMBARI-25449. Fix bulk delete api, response code 400 - Bulk DELETE API is broken (#3163) (praveenkjvs via dgrinenko)",
+ambari,f6aec3286d,False,False,AMBARI-25327 : Prevent NPE for bindNotificationDispatchers and getServiceConfigVersionRequest (#3037),"* AMBARI-25327 : Prevent NPE for bindNotificationDispatchers and getServiceConfigVersionRequest
+
+* minor change
+
+* logging null classname instance
+"
+ambari,b066df1d3e,False,False,[AMBARI-25317] : Updating incorrect css class name for different popups (#3023),
+ambari,8eda334c2b,False,False,AMBARI-25381 Save button is enabled without any config changes for Kerberos service (asnaik) (#3083),
+ambari,03d57843fe,False,False,AMBARI-25352 : Upgrade fasterxml jackson dependency due to CVE-2019-14379(trunk) (#3067),
+ambari,f8560b655c,False,False,AMBARI-25338 : FatalException with incorrect argument call (#3054),
+ambari,72d203f26b,False,False,"[AMBARI-25166] Modifying the value of node memory in the YARN service will affect the maximum value of container memory, but the modification cannot be saved. (#2833) (newyyshan via dgrinenko)",
+ambari,616d19716a,False,False,AMBARI-25336 : Perf improvement with Collections usages over iterations (#3048),
+ambari,e932c88a81,False,False,"AMBARI-25334. remove non-https dependency URLs [trunk, branch-2.6]. (mpapirkovskyy) (#3044)",Change-Id: I5ed353c66c6cedc80e4bd8b3e81919fba6f6f55f
+ambari,7ec7ec3baa,False,False,"AMBARI-25325 : Updating Transactional method as public, log Transaction failure (#3032)",
+ambari,9cae3c4f5a,False,False,[AMBARI-25324] : Upgrade commons-lang/lang3 to latest versions (#3035),
+ambari,c6db11c87f,False,False,[AMBARI-25310] : Replace deprecated methods of FileUtils (#3016),"* [AMBARI-25310] : Replace deprecated methods of FileUtils
+
+* minor changes
+"
+ambari,076279cc91,False,False,AMBARI-25209 : Bulk Operation Refresh Configs for selected hosts (#2891),
+ambari,75f37d9bbd,False,False,[AMBARI-25297] : Host names array to string conversion improvement (#3003),"* [AMBARI-25297] : Host names array to string conversion improvement
+
+* minor changes
+"
+ambari,99b2bee07a,False,False,[AMBARI-25244] : Rack based parallel restart for Rolling Upgrade (#2996),"* [AMBARI-25244] : Rack based parallel restart for Rolling Upgrade
+
+* unit test update
+
+* minor change
+
+* minor changes
+
+* adding test cases
+
+* minor changes
+
+* review based changes
+"
+ambari,c7ac862a4c,False,False,[AMBARI-25286] : Avoid conditional logic for creating ViewURLResource (#2987),
+ambari,91f80c3bce,False,False,[AMBARI-25240] : Dynamically update Rolling Upgrade Batch size (#2926),"* [AMBARI-25240] : Dynamically update Rolling Upgrade Batch size using cluster env property
+
+* minor code style fix
+"
+ambari,c89bb07059,False,False,AMBARI-25291: Set dfs.namenode.kerberos.principal.pattern in OneFS Mpack. (#2993),
+ambari,d57de4c872,False,False,AMBARI-25284: Remove principal suffix from dfs.namenode.kerberos.principal (#2985),
+ambari,23bd6a0f99,False,False,AMBARI-25262: Bump OneFS Management Pack version to 1.0.1.0 (#2946),
+ambari,b8a7605b2f,False,False,AMBARI-25174. Add OneFS Mpack missing Spark2 configuration setting (#2944),
+ambari,4dbba02f9a,False,False,AMBARI-25261. hdfs_to_onefs_convert.py script should have Ambari Server pre-req of >=2.7.1 (#2943),
+ambari,15fc310803,False,False,AMBARI-25250. Blueprint processor should support multiple ZooKeeper nodes for livy.server.recovery.state-store.url (#2938),
+ambari,9236f4ab96,False,False,AMBARI-25205. hdfs_to_onefs_convert.py script missing HDP3.1 + upgrade logic (amagyar) (#2940),"* AMBARI-25205. hdfs_to_onefs_convert.py script missing HDP3.1 + upgrade logic (amagyar)
+"
+ambari,e694998eca,False,False,AMBARI-25207 The Ubuntu repository id for the cached apt package list is generated wrong in case if were used URL with https protocol (dgrinenko) (#2919),
+ambari,f44e648f2f,False,False,AMBARI-25228 add a second HiveServer2Interactive Button Missing in Ambari UI is there is config group for Hive Service (asnaik) (#2907),
+ambari,1b3fa75130,False,False,[AMBARI-25202] recoverHost operation fails if public hostname is different from actual hostname (apappu),
+ambari,604c82e3cd,False,False,[AMBARI-23057] Upgrade fails because of Stale alert definitions (ap… (#2884),
+ambari,b99bb28bcf,False,False,[AMBARI-25221] fix directory creation from mkdir to mkdirs to avoid crash,"* [AMBARI-25221] fix directory creation from mkdir to mkdirs to avoid crash
+
+* [AMBARI-25221] fix mkdir to mkdirs
+"
+ambari,180a7a3c16,False,False,[AMBARI-25212] configs.py output and Ambari API output of config properties are not in same sorted order.,
+ambari,2bc4779a1e,False,False,[AMBARI-25197] NullPointerException if there is no proper HDP/HDF rep… (#2873),
+ambari,eb73c4866a,False,False,[AMBARI-25194] Increase the Agent cert validity to 3 years (apappu),
+ambari,e366b43f49,False,False,"""Global Configurations"" defined in workflow XML are being lost during Import workflow (or) during ""Reset workflow"" (#2856)","* wfm spark name node appending
+
+* Global Configurations defined in workflow XML are being lost during Import workflow (or) during Reset workflow
+"
+ambari,5cc3594560,False,False,AMBARI-25183 Need a stack feature constant for add zoneName field in collection used for Ranger plugin audit (#2853),
+ambari,b9e1ed5037,False,False,AMBARI-25176 Fix name of jersey logger in ambari-server,"* AMBARI-25176 Fix name of jersey logger in ambari-server
+
+* AMBARI-25176 add org.glassfish.jersey back, because some modules in contrib/views use it
+"
+ambari,5f86977297,False,False,AMBARI-25168. Need to add stack feature constant for kafka-ranger-env.sh removal (#2835),
+ambari,a26febf601,False,False,AMBARI-25139. Cover all not covered common views,
+ambari,2bd65e811d,False,False,AMBARI-25150 Implement additional error reporting for ambari-web unit tests. (ababiichuk),
+ambari,1c9d0d34fe,False,False,AMBARI-25148 Cover views of Widget Create wizard with unit tests,
+ambari,bd1bd59bd9,False,False,AMBARI-25149. Cover all not covered common views,
+ambari,157eed41d2,False,False,AMBARI-24958 Ambari YARN Queue Manager allows duplicate names when using rename functionality (asnaik) (#2659),
+ambari,2c0687ab1c,False,False,AMBARI-25139 Yarn Capacity Scheduler Authorization issues due to AuthToLocal Rules (asnaik) (#2807),"* AMBARI-25139 Yarn Capacity Scheduler Authorization issues due to AuthToLocal Rules (asnaik)
+
+* AMBARI-25139 Yarn Capacity Scheduler Authorization issues due to AuthToLocal Rules (asnaik)
+
+* AMBARI-25139 Yarn Capacity Scheduler Authorization issues due to AuthToLocal Rules (asnaik)
+"
+ambari,813f9386ee,False,False,AMBARI-25145. Cover controllers of High Availability wizard with unit tests,
+ambari,d17de751d4,False,False,AMBARI-25144. Cover config history controller with unit tests,
+ambari,9256fa11b2,False,False,AMBARI-25135. Cover service mixin with unit tests,
+ambari,dfdb8bf7a6,False,False,AMBARI-25134. Cover controller of widget edit with unit tests,
+ambari,8613d58c34,False,False,AMBARI-24981. JournalNode may fail to start due to unreadable config file (#2679),
+ambari,d44c1b118f,False,False,AMBARI-25142 Typo in ambari-server 'setup-security' help text (asnaik),
+ambari,78c9b13cfc,False,False,AMBARI-25143 Remove unused models from ambari-web. (ababiichuk),
+ambari,1a30286e82,False,False,AMBARI-25096 Cluster Installation fails when installing the cluster via Redhat satellite repositories (no internet connectivity Cluster)  (asnaik),
+ambari,100fa13734,False,False,AMBARI-25138 Cover mappers files with unit tests. (ababiichuk),
+ambari,b2a0297051,False,False,AMBARI-25020. Allow unattended mpack install with purge (#2794),
+ambari,98457d182d,False,False,AMBARI-25140 Cover widget mixin with unit tests,
+ambari,1a71103869,False,False,[AMBARI-25131] Alert notification properties are wiped after enabling/disabling the notification (dsen) (#2786),
+ambari,cbd628460a,False,False,AMBARI-25116. Fix other strange and buggy code (dlysnichenko) (#2785),AMBARI-25116. Fix other strange and buggy code (dlysnichenko)
+ambari,cf82327ca1,False,False,AMBARI-25133. StackAdvisorAdapterTest result depends on method execution order (#2795),
+ambari,176b6d285c,False,False,AMBARI-25132. Cover metric view,
+ambari,630fdd359a,False,False,AMBARI-25117. getAsPost requests don't work when ambari is used behind knox proxy (amagyar) (#2775),
+ambari,845f7773f8,False,False,AMBARI-24606. Deleting a service should do a better job of cleaning up the Ambari DB. (#2784),"* AMBARI-24606. Deleting a service should do a better job of cleaning up the Ambari DB. (mpapirkovskyy)
+
+* AMBARI-24606. Deleting a service should do a better job of cleaning up the Ambari DB. (mpapirkovskyy)
+"
+ambari,9e22cc9087,False,False,AMBARI-25128 Cover widget mixin with unit tests,
+ambari,8bc86792ea,False,False,AMBARI-25123. /var/lib/ambari-agent/cache not updating (Ambari 2.7) (aonishuk),
+ambari,06c4f06cb4,False,False,AMBARI-25111. Intermittent ConcurrentModificationException exception during STOMP message emitting. (#2776),"* AMBARI-25111. Intermittent ConcurrentModificationException exception during STOMP message emitting. (mpapirkovskyy)
+
+* AMBARI-25111. Intermittent ConcurrentModificationException exception during STOMP message emitting. (mpapirkovskyy)
+
+* AMBARI-25111. Intermittent ConcurrentModificationException exception during STOMP message emitting. (mpapirkovskyy)
+"
+ambari,6f856eee06,False,False,AMBARI-25122 UI unit tests are sometimes failing. (ababiichuk),
+ambari,e2f7005008,False,False,AMBARI-25121. Cover editable list view,
+ambari,3096cecc48,False,False,AMBARI-25121. Cover editable list view,
+ambari,7adae86c9c,False,False,AMBARI-25120. Cover Assign Master Components Views,
+ambari,3ad2ab8fb4,False,False,AMBARI-25112 Cover errors utils with unit tests. (ababiichuk),
+ambari,10f955b8da,True,False,AMBARI-25116. Bug at AbstractProviderModule class (dlysnichenko) (#2774),"* AMBARI-25116. Bug at AbstractProviderModule class (dlysnichenko)
+
+* Fix mocks (test hangs on jenkins due to console input prompt) at TestSensitiveDataEncryption.py
+"
+ambari,94067cb8bb,False,False,AMBARI-25110. Broken link to Query Parameters (#2772),Signed-off-by: bjanssens <bjanssens@inuits.eu>
+ambari,97a6bc8b38,False,False,AMBARI-24745. Enable encryption of sensitive data in Ambari DB using … (#2755),AMBARI-24745. Enable encryption of sensitive data in Ambari DB using Ambari CLI (dlysnichenko)
+ambari,b992966e3a,False,False,AMBARI-25108 Cover views of the modals with unit tests,
+ambari,aac5619a50,False,False,AMBARI-25109. Cover onefs view,
+ambari,8f670c780c,False,False,[AMBARI-25106] Add Ozone JMX ports (dsen),
+ambari,615a86ca86,False,False,AMBARI-25105. Cover views of the JournalNode wizard with unit tests,
+ambari,818b21f211,False,False,AMBARI-25069 - Ambari wrties Empty baseurl values written to Repo Files when using a local repository causing stack installation failure (#2743),"* AMBARI-25069 - Ambari wrties Empty baseurl values written to Repo Files when using a local repository causing stack installation failure
+
+* AMBARI-25069 - Ambari wrties Empty baseurl values written to Repo Files when using a local repository causing stack installation failure (asnaik)
+"
+ambari,0fdfa1afa5,False,False,AMBARI-25103 Duplicate title on YARN summary page. (ababiichuk),
+ambari,8245597fb1,False,False,AMBARI-25065 - Unable to add user in views 'grant permissions',"* AMBARI-25065 - Unable to add user in views 'grant permissions' (asnaik)
+
+* AMBARI-25065 - Unable to add user in views 'grant permissions' (asnaik)
+
+* AMBARI-25065 - Unable to add user in views 'grant permissions' Test case correction (asnaik)
+"
+ambari,a6aefd1cc9,False,False,AMBARI-25043. Make sure we mask password properties when fetching sensitive Ambari configuration via the API (just like we do it for service configs) (#2763),
+ambari,5cd1e7b17e,False,False,AMBARI-25102 Dasboard metrics will not load for ambari user which has dot in their username.,
+ambari,5f329b9f85,False,False,AMBARI-25097 Cover views of reassign wizard with unit tests,
+ambari,e8af382035,False,False,Delete server.sh,
+ambari,b3be244b0d,False,False,Delete deploy-gce-perf-cluster.py.rej,
+ambari,acfb45bafb,False,False,Delete agent.sh,
+ambari,7c3275fde3,True,False,AMBARI-25095. deploy-gce-perf-cluster.py fails after upgrade on gce controller (aonishuk),
+ambari,04e120a933,False,False,"AMBARI-25094 Remove Flume Live widget from Ambari, alongside the Flume service during upgrade to HDP3. (ababiichuk)",
+ambari,313178dc56,False,False,AMBARI-25091 Cover flume metric graphs with unit tests,
+ambari,883d95f7a9,False,False,AMBARI-25061. Refactor AddServiceInfo to use a builder (#2756),
+ambari,77b5319381,False,False,[AMBARI-25088] Enable Kerberos fails when Ambari server is not on a registered host,
+ambari,c20e418a2c,False,False,[AMBARI-25086] Upgrading Using a Modified Default Version Repository Fails on Some Services (#2754),
+ambari,ecce21178c,False,False,AMBARI-25084. Delete identities fails when removing service in reverse order (amagyar) (#2751),
+ambari,ee933be77a,False,False,AMBARI-25085. Cover hdfs widgets view,
+ambari,1b58df7829,False,False,AMBARI-25082 Cover HA wizard controller with unit tests,
+ambari,445d018cb2,False,False,[AMBARI-25079] SPI Needs to Expose Gson (#2749),
+ambari,78ad4f572b,False,False,AMBARI-25076 Select Service page: Show Yarn and MR2 as separate services for selection instead of single selection (Yarn+MapReduce2),
+ambari,0717fb84a2,False,False,AMBARI-25019. Update Ambari audit logger to handle proxied users (dly… (#2702),AMBARI-25019. Update Ambari audit logger to handle proxied users (dlysnichenko)
+ambari,bde5e12fbf,False,False,AMBARI-24974. Sometimes Task Log is not refreshed in UI after operation completes. (#2747),"* AMBARI-24974. Sometimes Task Log is not refreshed in UI after operation completes. (mpapirkovskyy)
+
+* AMBARI-24974. Sometimes Task Log is not refreshed in UI after operation completes. (mpapirkovskyy)
+"
+ambari,5c735930ed,False,False,"AMBARI-25034 Ambari is not updating core-site : ""ha.zookeeper.quorum""once a zookeeper server is added or removed (asnaik) (#2715)","* AMBARI-25034 Ambari is not updating core-site : ""ha.zookeeper.quorum"" once a zookeeper server is added or removed (asnaik)
+
+*  AMBARI-25034 Ambari is not updating core-site : ""ha.zookeeper.quorum"" once a zookeeper server is added or removed - review comments (asnaik)
+
+* AMBARI-25034 Ambari is not updating core-site : ""ha.zookeeper.quorum""once a zookeeper server is added or removed (asnaik)
+"
+ambari,63df198782,False,False,AMBARI-24974. Sometimes Task Log is not refreshed in UI after operation completes. (mpapirkovskyy) (#2745),
+ambari,cd2e55adb6,False,False,AMBARI-24978. Improve message order preserving. (mpapirkovskyy),"(cherry picked from commit f7a1152)
+"
+ambari,d069e15a5f,False,False,AMBARI-25066 Update AngularJS version to 1.7.5 due to known vulnerabilities(tests),
+ambari,a030fe12d6,False,False,AMBARI-25066 Update AngularJS version to 1.7.5 due to known vulnerabilities,
+ambari,563d508f6e,True,False,AMBARI-25043. Sensitive Ambari configuration values are encrypted in Ambari Server DB (#2742),
+ambari,0e97706c7b,False,False,[AMBARI-25059] SPI Upgrade Improvements For Web Calls And Required Plugins (#2737),
+ambari,fa3c6850f2,True,False,[AMBARI-25062] Optionally execute the post user creation hook on existing users during LDAP sync,"* [AMBARI-25062] Optionally execute the post user creation hook on existing users during LDAP sync
+
+* [AMBARI-25062] Optionally execute the post user creation hook on existing users during LDAP sync
+"
+ambari,7f9d14bb4a,False,False,Restarting Ambari Server Fails Due to Recursive Injection of STOMPUpdatePublisher. (mpapirkovskyy) (#2740),
+ambari,1431ab4488,False,False,AMBARI-25006. Support component-level provision_action in Add Service request (#2725),
+ambari,3fc52fcbe3,False,False,AMBARI-25058 Ambari Admin doesn't redirect user to login page if auth session becomes invalidated. (ababiichuk),
+ambari,c8e80ce057,False,False,AMBARI-25056. Fixing typo for ldap-manage-services (#2735),
+ambari,3c28378fa4,False,False,AMBARI-25053. Validate SQL schema creation scripts with Docker containers (#2728),
+ambari,34a4c61f44,False,False,AMBARI-25055 JS error after starting stack downgrade,
+ambari,556e91e3fa,False,False,AMBARI-25052 Unable to Add Services Due to toMapByProperty(),
+ambari,40f99c56d5,False,False,[AMBARI-25050] Create Ambari Setting to Control VDF Filesystem Access (#2729),
+ambari,4eae8c271e,False,False,AMBARI-25049. Cover rm_ha_config_initializer,
+ambari,963eaf495b,False,False,AMBARI-25048 Update momentum.js version to 2.22.2 due to known vulnerabilities,
+ambari,0bf2c54835,False,False,AMBARI-25045 UI logic for component dependencies needs to be modified to use the type field,
+ambari,f3aa02f7bb,False,False,AMBARI-25024 Config recommendation for add service request (benyoka) (#2704),"* AMBARI-25024 Config recommendation for add service request (benyoka)
+
+* AMBARI-25024 review comments (benyoka)
+
+* AMBARI-25024 fix unit test (benyoka)
+
+* AMBARI-25024 fix unit tests, work without layout recommendation
+
+* AMBARI-25024 fix merge compile issue (benyoka)
+
+* AMBARI-25024 fix NPE (benyoka)
+"
+ambari,26575d3df2,False,False,AMBARI-25013. New kerberos-env property to allow auth_to_local rules for non installed service components (#2721),
+ambari,ab3e2b6f17,False,False,AMBARI-25041. Scale hosts does not install component if service is in maintenance mode (#2720),
+ambari,66b6f7f7f0,False,False,AMBARI-25039. Parse error should be reported as Bad Request (#2718),
+ambari,2411ccf6d6,False,False,AMBARI-25037. Allow skipping parts of Add Service request validation (#2717),
+ambari,bab7cf52c4,False,False,AMBARI-25042 Cover host component view with unit tests,
+ambari,6c9c06c34b,False,False,AMBARI-25040. Handle blueprint/VDF stack version mismatch (#2719),
+ambari,0c8286a5d3,False,False,[AMBARI-25036] Update Stack Classloader Loading Pattern (#2716),
+ambari,2ae3987d2b,False,False,AMBARI-25000. START_ONLY provision action may be applied to the wrong component (#2708),
+ambari,6231892fdc,False,False,AMBARI-25030. Improve component-host association syntax in Add Service request (#2711),
+ambari,f4b8e4bc09,False,False,AMBARI-25033. Layout recommendation adds unwanted components (#2714),
+ambari,7ea401f16a,False,False,AMBARI-25035. Cover nn_ha_config_intializer,
+ambari,86936b917b,False,False,AMBARI-25032 Cover Service controllers with unit tests,
+ambari,e2f9318474,False,False,AMBARI-25031. Infra cluster fails to start if fs.defaultsFS is set to file:/// (aonishuk),
+ambari,aedbcb7100,False,False,AMBARI-25007. Process Kerberos descriptor for Add Service request (#2705),
+ambari,7e5cf0afbd,False,False,AMBARI-25025. Duplicate kerberos_descriptor name reported as HTTP 500 (#2707),
+ambari,38b2e50464,False,False,AMBARI-25018. End users should be able to execute setup-ldap tool without manual intervention (#2706),
+ambari,8c0220908f,False,False,[AMBARI-25023] Admin View cannot be Deployed Due to META-INF Ordering (#2703),
+ambari,60a05a806f,False,False,[AMBARI-25003] Starting JPA persistence service sometimes throws IllegalStateException,
+ambari,1e51e6b89e,False,False,[AMBARI-25002] Allow Stack To Define Custom Rolling Orchestration Logic (#2695),
+ambari,c0e396f9fc,False,False,AMBARI-25008. Set unique version tag for config created by Add Service (#2699),
+ambari,2eade4e1ae,False,False,AMBARI-25011. Cover move_rm_config_initializer,
+ambari,9460e3d768,False,False,AMBARI-25010. Cover move_namenode_config_initializer,
+ambari,642220e874,False,False,AMBARI-24996. Hostname update command does not work if the new hostna… (#2688),AMBARI-24996. Hostname update command does not work if the new hostnames contain the old hostnames also (dlysnichenko)
+ambari,fcd53d1383,False,False,AMBARI-25005. Ambari hides information about cred_store generation failures. Resulting in confusing errors at later stages (aonishuk),
+ambari,e1ceec262d,False,False,AMBARI-25004. Directory/File creation hangs if relative path is supplied with cd_access (aonishuk),
+ambari,129632c94a,False,False,AMBARI-24992. Updated ambari_configuration.property_value to support longer input (#2694),
+ambari,e70dd4e743,False,False,AMBARI-24999. Disallow changing Kerberos-related configs in Add Service request (#2693),
+ambari,b268518b25,False,False,AMBARI-24988. Support provision_action in complex Add Service request (#2691),
+ambari,f4be4bb1e5,False,False,AMBARI-24998 Not supported actions(like Start/Stop) should not be shown for HDFS/YARN clients in WL cluster with externalized HDFS/YARN,
+ambari,02e7b56aff,False,False,AMBARI-24986. Using Ambari server's CLI to enable/disable Trusted Proxy support (#2683),
+ambari,c1dca27152,False,False,AMBARI-24982. APT/DPKG existence check broken for packages with long names. (#2680),
+ambari,4c70e1a7ec,False,False,[AMBARI-24994] Updates to the SPI for Upgrade Action Operations (#2687),
+ambari,17f90987b1,False,False,AMBARI-24991. Commands timeout if stdout has non-unicode symbols. (aonishuk),
+ambari,26e3c4942c,False,False,AMBARI-24989 Knox: Reorder of query parameters breaks Ambari logic for retrieving configs,
+ambari,237e0c8632,False,False,AMBARI-24990. Cover move_hm_config_inititializer,
+ambari,b6a33413e5,False,False,[AMBARI-24985] Handle requests from a configured trusted proxy to identify a proxied user using Kerberos,"* [AMBARI-24985] Handle requests from a configured trusted proxy to identify a proxied user using Kerberos
+
+* [AMBARI-24985] Handle requests from a configured trusted proxy to identify a proxied user using Kerberos
+"
+ambari,d459997538,False,False,AMBARI-24972. Improve Add Service request validation. (#2670),
+ambari,b2fd171b82,False,False,AMBARI-24967. Documented Ambari's LDAP configuration (#2674),
+ambari,34b637906c,False,False,AMBARI-24977 Loading on Dashboard stuck,
+ambari,3b5343e14a,False,False,[AMBARI-24955] Create Tproxy configuration provider and supporting infrastructure,"* [AMBARI-24955] Create Tproxy configuration provider and supporting infrastructure
+
+* [AMBARI-24955] Create Tproxy configuration provider and supporting infrastructure - removed unused method
+"
+ambari,e30d582d3e,False,False,AMBARI-24973. Cover hosts baser initializer,
+ambari,50f80b27ae,False,False,[AMBARI-24965] Expose Upgrade Custom Server Actions via an Ambari Client Library (#2663),
+ambari,799e487c96,False,False,AMBARI-24964 stack advisor layout recommendation for add service request (benyoka) (#2662),"* AMBARI-24964 stack advisor layout recommendation for add service request (benyoka)
+
+* AMBARI-24964 fix review comments (benyoka)
+
+* AMBARI-24964 fix checkstyle (benyoka)
+"
+ambari,dc2d8dfada,False,False,[AMBARI-24971] HDFS datanode process fails with class not found exception when installed with OZONE  (#2668),"* [AMBARI-24971] HDFS datanode process fails with class not found exception when installed with OZONE  (dsen)
+"
+ambari,7d89f2c05a,False,False,AMBARI-24966 Start Namenode failing during Move master NN wizard on non-HA cluster with custom hdfs service user,
+ambari,48bedc1c18,False,False,AMBARI-24796. Intermittent CredentialStoreTest test failure. (mpapirkovskyy) (#2661),
+ambari,97c7f8c089,False,False,AMBARI-24962 Summary panel should not have any information if only client component is installed in a cluster,
+ambari,a6250a91fc,False,False,AMBARI-24947. Support for complex Add Service request in secure cluster (#2653),
+ambari,fbc821def7,False,False,AMBARI-24960. Removing warning about requirement for IPA password policy (#2657),
+ambari,eaae0af017,False,False,AMBARI-24930. Recommendation configs request was failed with custom config group. (#2637),"* AMBARI-24930. Recommendation configs request was failed with custom config group. (mpapirkovskyy)
+
+* AMBARI-24930. Recommendation configs request was failed with custom config group. (mpapirkovskyy)
+
+* AMBARI-24930. Recommendation configs request was failed with custom config group. (mpapirkovskyy)
+
+* AMBARI-24930. Recommendation configs request was failed with custom config group. (mpapirkovskyy)
+"
+ambari,f3e627666a,True,False,AMBARI-24951. New CLI option and question to populate existing 'ambari.ldap.attributes.user.group_member_attr' Ambari configuration property (#2656),
+ambari,8878e71616,False,False,"AMBARI-24921 If service does not have client service component created then ""Run Service Check"" option should be made hidden (second patch)",
+ambari,02dd59b631,False,False,[AMBARI-24914] Block Ozone datanode co-location with HDFS Datanode when added though the API - additional fix (dsen) (#2654),
+ambari,4d245a1196,False,False,AMBARI-24951. Using Ambari CLI to specify which services should be setup for LDAP integration (#2652),
+ambari,04012a1733,False,False,AMBARI-24922. No need to create test jar if tests are skipped. (#2630),
+ambari,93bfa66465,False,False,AMBARI-22643. Trying to create some duplicate resources leads to HTTP 500 (#2650),
+ambari,d10ef61fbd,False,False,AMBARI-24954 Counter installedClients for AMBARI_INFRA_SOLR is null,
+ambari,fd346f5fc2,False,False,AMBARI-24948. Test ordering issue in ExecutionCommandWrapperTest. (#2649),
+ambari,3a6e5ed0ac,False,False,AMBARI-24936. Validate cluster name character and length requirements in the backend before creating or updating a cluster - address review comments (dlysnichenko),
+ambari,7202e06e85,False,False,AMBARI-24936. Validate cluster name character and length requirements in the backend before creating or updating a cluster (dlysnichenko),
+ambari,e60c0263a8,False,False,AMBARI-24931. Bug at MetricsCollectorHAManager class. (mpapirkovskyy) (#2641),
+ambari,72e40d43f2,False,False,AMBARI-24944. Cover cluster metric cpu view,
+ambari,fb70eddf50,False,False,[AMBARI-24923] Create tproxy-configuration category in Ambari Configurations data (#2645),"* [AMBARI-24923] Create tproxy-configuration category in Ambari Configurations data
+
+* [AMBARI-24923] Create tproxy-configuration category in Ambari Configurations data
+"
+ambari,8079522317,False,False,[AMBARI-24938] quick link profiles can override link url (benyoka) (#2646),"* AMBARI-24938 quick link profiles can override link url (benyoka)
+
+* AMBARI-24938 new unit test in QuickLinkArtifactResourceProviderTest (benyoka)
+
+* AMBARI-24938 review findings + check style issue + unit test fix (benyoka)
+"
+ambari,5c7f4c1bf4,False,False,AMBARI-24942. Dir creation fails if webhdfs is enabled (aonishuk),
+ambari,c36b478ab3,False,False,AMBARI-24936. Fix suspicious code spotted while working on AMBARI-24936 - address review comments (dlysnichenko),
+ambari,1cd9e6ffac,False,False,AMBARI-24936. Fix suspicious code spotted while working on AMBARI-24936,
+ambari,50ea4200d3,True,False,[AMBARI-24914] Block Ozone datanode co-location with HDFS Datanode when added though the API (dsen) (#2623),"* [AMBARI-24914] Block Ozone datanode co-location with HDFS Datanode when added though the API - initial (dsen)
+
+* [AMBARI-24914] Block Ozone datanode co-location with HDFS Datanode when added though the API - changes according to review + few fixes (dsen)
+
+* [AMBARI-24914] Block Ozone datanode co-location with HDFS Datanode when added though the API - fixed stack advisor (dsen)
+"
+ambari,296484db88,False,False,AMBARI-24927. Adding LDAP integration support information to service information via Ambari's REST API (#2644),
+ambari,e62cc462fb,False,False,AMBARI-24934. Accept legacy JSON configuration in Add Service request (#2640),
+ambari,fe80b390b0,False,False,AMBARI-24926. Apply user-defined configuration for Add Service request. (#2639),
+ambari,ae3d9aa3ab,False,False,AMBARI-24916. Add setup-jdbc command (#2634),
+ambari,f15a271c71,False,False,AMBARI-24842. BE: Performance Tune Hosts Pages (mpapirkovskyy) (#2635),
+ambari,72f6f094ed,False,False,AMBARI-24929. Cover custom cluster checks views,
+ambari,4dde32c212,True,False,AMBARI-24876. BE: Performance Tune service Configs Pages. (#2619),"* AMBARI-24876. BE: Performance Tune service Configs Pages. (mpapirkovskyy)
+
+* AMBARI-24876. BE: Performance Tune service Configs Pages. (mpapirkovskyy)
+
+* AMBARI-24876. BE: Performance Tune service Configs Pages. (mpapirkovskyy)
+
+* AMBARI-24876. BE: Performance Tune service Configs Pages. (mpapirkovskyy)
+
+* AMBARI-24876. BE: Performance Tune service Configs Pages. (mpapirkovskyy)
+
+* AMBARI-24876. BE: Performance Tune service Configs Pages. (mpapirkovskyy)
+
+* AMBARI-24876. BE: Performance Tune service Configs Pages. (mpapirkovskyy)
+
+* AMBARI-24876. BE: Performance Tune service Configs Pages. (mpapirkovskyy)
+"
+ambari,8754c01492,False,False,AMBARI-24924. hbase fails to start if fs.defaultFS is set to file:/// (aonishuk),
+ambari,f8a019926f,True,False,"AMBARI-24894. Sensitive service configuration values should be decrypted when processing the Ambari agent command script, if enabled (amagyar) (#2613)",
+ambari,94d18601e8,False,False,AMBARI-24917. Implement complex Add Service request using default configs (#2631),
+ambari,93576b7c9b,False,False,AMBARI-24919 external Namenode HA (benyoka) (#2625),
+ambari,153d5f96cf,True,False,AMBARI-24913. New LDAP related properties to indicate if Ambari should manage LDAP configuration for certain services (#2629),
+ambari,f4bd455ed5,False,False,"AMBARI-24921 If service does not have client service component created then ""Run Service Check"" option should be made hidden",
+ambari,9e6965d0bf,False,False,AMBARI-24904. JAR does not exist: /var/lib/ambari-agent/lib/fast-hdfs-resource.jar (aonishuk),
+ambari,5bc2e57894,False,False,Delete hdfs_resource.py.rej,
+ambari,3da344ab8e,False,False,AMBARI-24920. LocalFS (file:///) directory creation fails (aonishuk),
+ambari,72213a6452,False,False,"AMBARI-24905 Service display name on left navigation bar should be suffixed with ""Client"" if only client service component is present for a service",
+ambari,ccadc29269,False,False,AMBARI-24908 OneFS mpack should have dfs.webhdfs.enabled = true (#2624),
+ambari,8f6cb89431,False,False,Upgrade docs for 2.7.3 release,
+ambari,9419944925,False,False,AMBARI-24907. Updated service metainfo to declare LDAP integration support (#2621),
+ambari,52384fb8e7,False,False,AMBARI-24886 : Add stack feature constant to support Ranger admin users password change. (#2614),
+ambari,6f7b0a9542,False,False,[Ambari-24906] JSON validation for AddServiceRequest (#2617),"* AMBARI-24906 validate configs in JSON files (benyoka)
+
+* AMBARI-2490 fix test and licence issue (benyoka)
+
+* AMBARI-2490 fix missing files (benyoka)
+
+* AMBARI-24906 review comments (benyoka)
+"
+ambari,60d313463c,True,False,[AMBARI-24909] Parallel Client Fixes for Server Side Tasks (#2618),
+ambari,1d87a0a1ee,False,False,"AMBARI-24901. Handle complex ""Add Service"" request in ServiceResourceProvider (#2611)",
+ambari,09f376681c,False,False,AMBARI-24871 fix checkstyle violation (benyoka) (#2620),
+ambari,2bfbef2cab,False,False,AMBARI-24871. Create an Ambari-server class that is called as an entr… (#2589),"* AMBARI-24871. Create an Ambari-server class that is called as an entry point to encrypt service configuration sensitive data (dlysnichenko)
+
+* AMBARI-24871. Create an Ambari-server class that is called as an entry point to encrypt service configuration sensitive data. Fix spelling (dlysnichenko)
+
+* AMBARI-24871. Create an Ambari-server class that is called as an entry point to encrypt service configuration sensitive data. Address review comments (dlysnichenko)
+
+* AMBARI-24871. Create an Ambari-server class that is called as an entry point to encrypt service configuration sensitive data. Address review comments (dlysnichenko)
+
+* AMBARI-24871. Create an Ambari-server class that is called as an entry point to encrypt service configuration sensitive data. Fix DI and tests
+
+* AMBARI-24871. Create an Ambari-server class that is called as an entry point to encrypt service configuration sensitive data. Revert some cleanup
+
+* AMBARI-24871. Create an Ambari-server class that is called as an entry point to encrypt service configuration sensitive data. Add test (dlysnichenko)
+
+* AMBARI-24871. Create an Ambari-server class that is called as an entry point to encrypt service configuration sensitive data - fix tests (dlyscnichenko)
+
+* AMBARI-24871. Create an Ambari-server class that is called as an entry point to encrypt service configuration sensitive data - fix rat check (dlyscnichenko)
+"
+ambari,1fae6cf19d,False,False,"AMBARI-24905 Service display name on left navigation bar should be suffixed with ""Client"" if only client service component is present for a service",
+ambari,3d215524b2,False,False,AMBARI-24904. JAR does not exist: /var/lib/ambari-agent/lib/fast-hdfs-resource.jar (aonishuk),
+ambari,17c47cff1a,False,False,AMBARI-24903. hdfsResource should create resources in file:/// if core-site is not available. (aonishuk),
+ambari,f231e836af,True,False,AMBARI-24839. Ambari is trying to create hbase.rootdir using s3 url (#2609),"* AMBARI-24839. Ambari is trying to create hbase.rootdir using s3 url (aonishuk)
+
+* AMBARI-24839. Ambari is trying to create hbase.rootdir using s3 url (aonishuk)
+"
+ambari,2b7366441b,False,False,AMBARI-24902. ATS 1.5 does not start in DL cluster without HDFS (aonishuk) (#2610),
+ambari,8fee8ce842,False,False,[AMBARI-23478] YARN Cluster CPU Usage Graph Always Shows High CPU Usage (#2608),
+ambari,e6e749d862,False,False,[AMBARI-24897] Reduce Visible Artifacts from the SPI (#2607),
+ambari,6395167a5a,False,False,AMBARI-24888 fix SingleHostTopologyUpdater (benyoka) (#2603),"* AMBARI-24888 fix SingleHostTopologyUpdater (benyoka)
+
+* AMBARI-24888 review comment (benyoka)
+"
+ambari,7caa2a54a5,False,False,[AMBARI-24892] Warn During Upgrade When Plugin ClassLoader is not Found (#2604),
+ambari,a348fa257e,False,False,AMBARI-24890 Restart option should not be shown if service components are not created in a cluster,
+ambari,5f7ab52acc,False,False,"AMBARI-24877 Heatmap tab, metrics tab and QuickLinks section in summary tab should be hidden if service has only client service component",
+ambari,65bcbf7412,False,False,AMBARI-24889. Pre-Upgrade Checklist: Components are Installed,
+ambari,664d14dae5,False,False,AMBARI-24881 Add Service Request JSON (benyoka) (#2594),"* AMBARI-24881 Add Service Request JSON (benyoka)
+
+* AMBARI-24881 review comments (benyoka)
+"
+ambari,ccdac060f9,False,False,AMBARI-24572 Fixing the cluster name alignment (sjanardhanhw via ababiichuk),
+ambari,a22df8ad54,False,False,AMBARI-24603 Better scrolling for long list of components in dropdown in host details page (sjanardhanhw via ababiichuk),
+ambari,9979fa81bc,False,False,AMBARI-24885 Ambari Files view not working when User doesnt have access to any group and just have access to Filesview,
+ambari,c17ecd1b2d,False,False,AMBARI-24879. kAdmin principal name is set on the GUI when enabling Kerberos with MIT KDC using a new variable replacement function (#2593),
+ambari,4eee0f56d2,True,False,AMBARI-24866. Make sure we use stack advisor to apply relevant service recommendation upon LDAP configuration addition/change (#2592),
+ambari,e440c50d73,False,False,"[AMBARI-24870] Allow blueprint install without HISTORYMANAGER, APP_TIMELINE_SERVER (benyoka) (#2590)","* AMBARI-24870 Allow blueprint install without HISTORYMANAGER, APP_TIMELINE_SERVER (benyoka)
+
+* AMBARI-24870 fix unit test (benyoka)
+"
+ambari,791631eea7,False,False,[AMBARI-24873] Rolling Upgrade Orchestration Changes For Client Performance (#2591),
+ambari,9f25b46514,False,False,[AMBARI-24869] Request configurations when needed during server-side actions rather than rely on configuration data from the execution command,"* [AMBARI-24869] Request configurations when needed during server-side actions rather than rely on configuration data from the execution command
+
+* [AMBARI-24869] Removed unused import
+"
+ambari,b88e72a8ba,False,False,AMBARI-24864 Delete host confirm popup does not contain all master components,
+ambari,a46fd29294,False,False,AMBARI-24868 JS error when changing service auto-start toggle,
+ambari,e5af939409,False,False,AMBARI-24862. Pre-Upgrade Checklist Changes (Code review changes. Part 5,
+ambari,ad3658288c,False,False,[AMBARI-24836] Service Auto start is enabled after page refresh,
+ambari,1027a16a5a,False,False,AMBARI-24862. Pre-Upgrade Checklist Changes (Code review changes. Part 4,
+ambari,6972507826,False,False,AMBARI-24865. Build error at Findbugs with Maven 3.6. (#2581),
+ambari,5f76c77edf,False,False,AMBARI-24862. Pre-Upgrade Checklist Changes (Code review changes. Part 3,
+ambari,e817ddce61,False,False,AMBARI-24862. Pre-Upgrade Checklist Changes (Code review changes. Part 2,
+ambari,b86d32c6d0,False,False,AMBARI-24862. Pre-Upgrade Checklist Changes (Code review changes. Host heartbeat bugfix),
+ambari,42a6363c22,False,False,AMBARI-24839. Ambari is trying to create hbase.rootdir using s3 url (aonishuk),
+ambari,66a3bf93ad,True,False,AMBARI-24861. New wrapper class on Python side for LDAP-related data for use in service advisors (#2579),
+ambari,bec3828fea,False,False,[AMBARI-24859] Admin View: Apache Ambari logo and favicon does not show when using Knox Gateway (#2577),"* AMBARI-24859. Admin View: Apache Ambari logo and favicon does not show when using Knox Gateway. (jaimin)
+
+* AMBARI-24859. Admin View: Apache Ambari logo in ""About"" popup modal does not show when using Knox Gateway. (jaimin)
+"
+ambari,2487f9249e,False,False,AMBARI-24830. Add datatype option to the SwaggerUi client being used for api-docs. (jaimin) (#2576),
+ambari,f162a08f49,False,False,AMBARI-24862. Pre-Upgrade Checklist Changes (Code review fixes),
+ambari,c18b078995,False,False,AMBARI-24862. Pre-Upgrade Checklist Changes (service autostrt fix),
+ambari,6a72c47003,False,False,AMBARI-24862. Pre-Upgrade Checklist Changes,
+ambari,6a2ddb7d91,False,False,AMBARI-24839. Ambari is trying to create hbase.rootdir using s3 url (aonishuk),
+ambari,7eee67dd38,False,False,AMBARI-24843. Make Ambaripreupload.py more configurable - fallback to default driver (#2575),
+ambari,7e39765aec,False,False,[AMBARI-24857] UI Changes for supporting Ozone deployment. (#2570),"* [AMBARI-24857] UI Changes for supporting Ozone deployment.
+
+* minor code fix
+
+* Minor code fix
+
+* Minor code fix
+
+* Minor code fix
+"
+ambari,2574ed43e4,False,False,AMBARI-24852. NPE in default host group replacement (#2571),
+ambari,4945cd0acf,False,False,AMBARI-24845. Sometimes host status still in heartbeat lost after agent become heartbeating. (mpapirkovskyy) (#2562),
+ambari,ac89512b6a,False,False,[AMBARI-24854] VersionUtils JavaDoc Changes For Signing the SPI (#2569),
+ambari,4160fed725,False,False,AMBARI-24853 Cluster user can't modify shared widgets,
+ambari,ffaeaed70d,False,False,AMBARI-24732. Datanode and Nodemanagers need to check in to the respective Masters to mark successful restart (aonishuk),
+ambari,cce16fb367,False,False,AMBARI-24843. Make Ambaripreupload.py more configurable (#2566),
+ambari,3287fe267e,False,False,[AMBARI-24841] Pause after first batch (dsen) (#2554),
+ambari,a2c6fd99a4,False,False,[AMBARI-24814] Add a rolling_restart_supported flag at the stack service endpoint (dsen) (#2500),
+ambari,0f0bc6b39e,False,False,AMBARI-24846. Ambari-agent stop hangs if ambari-server is stopped. (aonishuk),
+ambari,d7ce1ef366,False,False,[AMBARI-24849] Add Information to the SPI to Support Upgrade Checks (#2564),
+ambari,99e14e98ec,False,False,[AMBARI-24834] UI: Configure Rolling Restart Batch Options for service rolling restart.,
+ambari,89de44acf2,False,False,AMBARI-24840. Change Hostname does not honor uppercase hosts (dlisnic… (#2553),"* AMBARI-24840. Change Hostname does not honor uppercase hosts (dlisnichenko)
+
+* AMBARI-24840. Change Hostname does not honor uppercase hosts. Add unit tests (dlisnichenko)
+"
+ambari,2dea9fb811,False,False,AMBARI-24461. Python 2/3 compatible topology_script.py (#2038),
+ambari,e6c7522ef7,False,False,AMBARI-24829 blueprint install for HDFS_CLIENT and YARN timeline service components without the rest of HDFS/YARN (benyoka) (#2516),"* AMBARI-24829 blueprint install for HDFS_CLIENT and YARN timeline service components without the rest of HDFS/YARN (benyoka)
+
+* AMBARI-24829 OptionalSingleTopologyUpdater logs unsuccesful update attempt
+"
+ambari,5311ecbfef,False,False,AMBARI-24835. Fix javadoc errors in ambari-utility (#2523),
+ambari,2f81272700,False,False,[AMBARI-24827] LDAP users fail to authenticate using LDAPS due to 'No subject alternative DNS name' exception,
+ambari,9183c07ced,False,False,[AMBARI-24828] Correct Javadoc Errors in the SPI (#2515),
+ambari,c2680d47cc,False,False,AMBARI-24824.Make cluster name inputs validation in Ambari UI consistent. Additional fix,
+ambari,1e5a6cad60,False,False,AMBARI-24824.Make cluster name inputs validation in Ambari UI consistent,
+ambari,816e24cf69,False,False,AMBARI-24822. TrimmingStrategy implementations should be singletons (#2512),
+ambari,1a8b193fbc,False,False,AMBARI-24709. Implement support for Minimal Blueprint Export (#2489),
+ambari,18eefee38e,False,False,"AMBARI-24559. Diff in Downloaded client config: Host file has Stack info where as downloaded file has 'None' in ""user.agent.prefix"" properties (aonishuk)",
+ambari,29450c4ebb,False,False,AMBARI-24819 do not allow creation of new hive actions in WFM (#2506),
+ambari,e602c70c7d,False,False,Updating KEYS file. (#2508),
+ambari,cd397373e6,False,False,[AMBARI-24812] - Implement New Upgrade Check Which Warns About Missing Plugin Checks (#2497),
+ambari,c540bb2d0c,False,False,[AMBARI-24296] Yarn Queue manager is allowing to Create a Child Queue for queue-mappings enabled Queue and Save it (#1776),
+ambari,aac386e6b4,False,False,[AMBARI-24817] Update incorrect instructions for updating alert groups with API (#1766),
+ambari,464a5e8873,False,False,[AMBARI-23355] Add Hive Service wizard shows incorrect path for mysql driver in ambari-server setup command. (#779),
+ambari,d681b9f6a5,False,False,AMBARI-24816. Cover dashboard widgets views,
+ambari,22f6a504de,False,False,AMBARI-24815 Add column to show which service recommended changes during upgrade refer to,
+ambari,88af062a0a,False,False,AMBARI-21157. Fix unintended newline in license (#2496),
+ambari,18f6d37037,False,False,AMBARI-24811. Remove unused files from ambari-agent (aonishuk),
+ambari,a153e5e5e3,False,False,AMBARI-24783 : removed dependencies which are having security issues (nitirajrathore) (#2493),
+ambari,9c61584bba,False,False,AMBARI-24742. Encrypting/decrypting PASSWORD type properties when inserting them into the DB/using them (#2458),
+ambari,1ac3444e97,False,False,AMBARI-24806. Upgrading swagger maven plugin version (#2491),
+ambari,5b012a776b,False,False,[AMBARI-24804] - Unify Ambari Versioning Across Modules (#2488),
+ambari,9ba5622098,False,False,Fix format string errors in ambari_common.inet_utils (#2487),
+ambari,1db69d3c7c,False,False,AMBARI-24794 Adding Ranger Password configs in Admin Settings section under Advanced config (mugdha) (#2481),
+ambari,5fcb0cab02,False,False,"[AMBARI-24798] Add ""maintainer"" field to StackService API (mradhakrishnan)",
+ambari,246e9603a3,False,False,AMBARI-24762. Ambari server continues to send request updates after all commands were completed. (#2441),"* AMBARI-24762. Ambari server continues to send request updates after all commands were completed. (mpapirkovskyy)
+
+* AMBARI-24762. Ambari server continues to send request updates after all commands were completed. (mpapirkovskyy)
+"
+ambari,91247455a3,False,False,[AMBARI-24800] service adviser changes for cluster specific configs.(vbrodetskyi) (#2484),
+ambari,6ea9747908,False,False,"[AMBARI-24803] Separating Restart All, Masters and Slaves.",
+ambari,72a6079f23,False,False,AMBARI-24801. Cover alert definition views,
+ambari,76401ba4be,False,False,AMBARI-24783 : Cleanup dependencies in Capacity Scheduler (nitirajrathore) (#2467),
+ambari,a8200b9bc3,False,False,AMBARI-24795. Allow skipping Python unit tests (#2482),
+ambari,e138e0eb23,False,False,AMBARI-24787. Cover with unit tests wizard step7 views (akovalenko),
+ambari,5a8af96159,False,False,AMBARI-24774. Wrong settings in exported blueprint (#2475),
+ambari,bf9b58a9a5,True,False,AMBARI-24741. Update simplejson to newest with speedup bindings to python2.7 and PyUnicodeUCS4/PyUnicodeUCS2 variations (dgrinenko) (#2479),
+ambari,78bd9ccd52,False,False,AMBARI-24775 - Configuration warning: insert a space char between label value and unit-name (#2456),
+ambari,2fa4bf30b0,False,False,AMBARI-24781 - Ambari setup-ldap: change group member default for IPA (#2478),
+ambari,7110d4d965,False,False,[AMBARI-24791] Node Managers fail to start after RM is moved to a different host as 'resource-tracker.address' config is not updated.,
+ambari,b2bbc8536b,False,False,[AMBARI-24790] Restart Masters for Service Restart.,
+ambari,42c8385734,False,False,AMBARI-24785. Removed double 'sudo' invocation (#2470),
+ambari,26bb2ebc34,False,False,[AMBARI-24780] Add Hotfix to VDF Release Element (#2469),
+ambari,345da1abed,False,False,AMBARI-24784. Ambari-agent cannot register sometimes (aonishuk),
+ambari,6f2622c76d,False,False,[AMBARI-24768] - Load Upgrade Checks Dynamically From Stacks (#2451),
+ambari,c6f36e1240,False,False,AMBARI-24786. Cover common configs views,
+ambari,f4a520f25d,False,False,Delete repository.py.rej,

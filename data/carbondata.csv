@@ -1,0 +1,580 @@
+repo,hash,mplc,ai,subject,body
+carbondata,f6ddd38ce,False,False,[Security] Unauthenticated unfiltered Java deserialization sink (conditional RCE) -CWE-502,
+carbondata,39a7d4aba,False,False,[Feature] Optimize Agent_module through integrating with awr project,
+carbondata,b653d1336,False,False,issue-4399 unauthenticated Java deserialization RCE on the Distributed Index Server IPC endpoint (#4400),
+carbondata,f86ac085d,False,False,"For Agent_module, only provide format features not enough, need consider as Agent Data store:",
+carbondata,7ac63b299,False,False,rework,
+carbondata,58eaa8550,False,False,update Agent module,
+carbondata,84268138b,False,False,fix agent module issues (#4396),"* CarbonData as new data format for supporting Agents #4390
+
+* add module introduction and DEMO example
+
+* fix pom issues
+
+* fix Agent module issues"
+carbondata,e2ac73061,False,False,Set up default protection ruleset for default and release branches (#4393),
+carbondata,e1c81d0fc,False,False,fix pom issues (#4395),"* CarbonData as new data format for supporting Agents #4390
+
+* add module introduction and DEMO example
+
+* fix pom issues"
+carbondata,fe6756292,False,False,Delete the  file : .DS_Store (#4392),"The file is not source code, just be generated when run carbondata project, can delete it."
+carbondata,bc2c4c30a,False,False,Update Agent module quickstart link description,
+carbondata,dba44c5e1,False,False,[ISSUE-4390]CarbonData as new data format for supporting Agents  (#4391),"* CarbonData as new data format for supporting Agents #4390
+
+* add module introduction and DEMO example"
+carbondata,020445b6e,False,False,"refactor Agent_module, fix not working issues",
+carbondata,f406dda78,False,False,Update links for Java and Thrift in README (#4388),
+carbondata,09616789e,False,False,[maven-release-plugin] prepare for next development iteration,
+carbondata,cd2cafa99,False,False,[maven-release-plugin] prepare release carbondata-parent-2.3.2,
+carbondata,7d6a4b0d7,False,True,Fix JVM arg typo in surefire config: ALL-UNNAMEDss -> ALL-UNNAMED,"Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
+"
+carbondata,3dbc41ee5,False,False,"Update README.md , Apache CarbonData start a new journey as Agent metadata storage (#4387)",Apache CarbonData start a new journey as Agent metadata storage to support multi-agents work together.
+carbondata,91af4ff2b,False,False,"Update QUICKSTART.md, CarbonData as Agent metadata storage (#4386)","CarbonData as Agent metadata storage , how to support Multi Agents work together."
+carbondata,32dc7d5aa,False,False,Fix formatting of Agent module links in README,
+carbondata,ef8a7a30c,False,False,Update README with Agent module details and remove old content,Removed outdated information about AI-native data storage and its challenges. Added links to the Agent module documentation.
+carbondata,3c6192144,False,False,add quickstart and demo for Agent module,
+carbondata,4e9120a09,False,False,fix Agent_module issues,
+carbondata,a8041a7fa,False,False,fix Agent_module issues,
+carbondata,0aa45ae53,False,False,fix contextstore issues,
+carbondata,d012f8722,False,False,fix Agent_module issues,
+carbondata,2fcf79e24,False,False,Update README with Agent Data format support,Added support for Agent Data format to README.
+carbondata,c6168bee2,False,False,Add shared context and pub/sub bridge for multi-agent collaboration (#4385),"Introduces SharedContext (namespace-scoped key/value store with TTL,
+versioning, merge, and snapshot) and ContextBridge (pub/sub layer that
+notifies subscribers on writes) so multiple agents can read, write, and
+react to shared state. SharedContext_Demo shows coordinator, worker, and
+monitor agents collaborating end-to-end.
+
+Co-authored-by:  chenliang <chenliang@chenliangdeMacBook-Pro.local>
+Co-authored-by: Claude Sonnet 4.6 <noreply@anthropic.com>"
+carbondata,24a001ece,False,False,Update Agent_Demo.python (#4384),
+carbondata,6f1de7f4e,False,False,Spark version upgrade :spark-core_2.12 from 2.4.5 to 3.3.3 (#4379),"Bumps org.apache.spark:spark-core_2.12 from 2.4.5 to 3.3.3.
+
+---
+updated-dependencies:
+- dependency-name: org.apache.spark:spark-core_2.12
+  dependency-version: 3.3.3
+  dependency-type: direct:production
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>"
+carbondata,31ba9d6e1,False,False,agent data format,
+carbondata,89e6b42ec,False,False,Revise README (#4381),add Contributor Wall of Fame
+carbondata,d55984d18,False,False,Add Contributor Wall of Fame section to README,Add Contributor Wall of Fame section to README
+carbondata,5eb09fb27,False,False,add agent module for AI-DATA (#4373),
+carbondata,faaa3f3d9,True,False,"Upgrade Scala, JMockit version (#4376)","* Upgrade Scale, JMockit version
+
+* Fix for review comment"
+carbondata,80bada924,False,False,Revise README for AI-native data clarity (#4370),Updated the README to clarify the concept of AI-native data and its relevance to CarbonData. Improved formatting for better readability.
+carbondata,a7b6dffd4,False,False,add AI NATIVE DATA FOLDER,
+carbondata,f6f8e657d,False,False,Enhance README with AI-native data storage details (#4369),Expanded on the AI-native data storage capabilities and challenges in data preparation for CarbonData.
+carbondata,ce9922938,False,False,Add length validation before calling Snappy uncompress (#4367),
+carbondata,1ed4e2634,False,False,Fix outdated packages (#4365),
+carbondata,2d9890860,False,False,Update presto dependency version to 0.291,Update presto dependency version to 0.291 as per (https://prestodb.io/docs/current/)
+carbondata,e0ac69aa8,False,False,[ISSUE-4351] Add github action for building (#4358),"* add github action for building
+
+* Revert ""[WIP] Optimize geo module, the feature seems less be used (#4353)""
+
+This reverts commit 29607c382bc6f3f8f38d867b90c5466f77700201.
+
+* Revert ""[WIP] Optimize geo module, the feature seems less be used""
+
+This reverts commit 71abab0f168f569674a9aa78e2ed2af35a2f5d18.
+
+* cache thrift"
+carbondata,29607c382,False,False,"[WIP] Optimize geo module, the feature seems less be used (#4353)",
+carbondata,2c78847c6,False,False,fix format and docker version issues,
+carbondata,8f9ce4e2c,False,False,Bump org.apache.commons:commons-compress in /integration/presto (#4345),"Bumps org.apache.commons:commons-compress from 1.4.1 to 1.26.0.
+
+---
+updated-dependencies:
+- dependency-name: org.apache.commons:commons-compress
+  dependency-type: direct:production
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>"
+carbondata,f370d2009,False,False,[CARBONDATA-4349] Upgrade thrift version (#4355),"* upgrade thrift version
+
+* change to use 0.20.0
+
+---------
+
+Co-authored-by: jacky <jackylk@apache.org>"
+carbondata,5ff36b68c,False,False,modify thrift version (#4356),Co-authored-by: jacky <jackylk@apache.org>
+carbondata,71abab0f1,False,False,"[WIP] Optimize geo module, the feature seems less be used",
+carbondata,74e6e93b8,False,False,Minor refactor the build/README.md (#4349),"* Minor refactor the build docs
+
+* Fix review comments
+
+* Update build/README.md"
+carbondata,c1b0e9c60,False,False,Use HTTPS protocol for the official website (#4348),
+carbondata,dee20b83f,False,False,Bump pyarrow from 0.11.1 to 14.0.1 in /python (#4341),"Bumps [pyarrow](https://github.com/apache/arrow) from 0.11.1 to 14.0.1.
+- [Commits](https://github.com/apache/arrow/compare/apache-arrow-0.11.1...go/v14.0.1)
+
+---
+updated-dependencies:
+- dependency-name: pyarrow
+  dependency-type: direct:production
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>"
+carbondata,bcc713795,False,False,Create maven-publish.yml,
+carbondata,a6e9e3710,False,False,[maven-release-plugin] prepare for next development iteration,
+carbondata,d326118db,False,False,[maven-release-plugin] prepare release carbondata-parent-apache-carbondata-2.3.1-rc1,
+carbondata,7195869c4,True,False,[ISSUE-4342] Fix test case errors (#4343),Co-authored-by: QiangCai <davidcaiq@gmail.com>
+carbondata,48f597654,False,False,Update pom.xml,
+carbondata,64ecd770d,False,False,Update pom.xml,
+carbondata,53d33700c,False,False,Update pom.xml for release,
+carbondata,7abc7cd3d,False,False,[CARBONDATA-4333][Doc] Update the declaration of supported String data types (#4263),"Why is this PR needed?
+CHAR and VARCHAR as String data types are no longer supported in Carbon. They should be deleted from doc's desc.
+
+What changes were proposed in this PR?
+CHAR and VARCHAR stop appearing as two String data types in doc.
+
+Does this PR introduce any user interface change?
+No
+
+Is any new testcase added?
+No
+
+Co-authored-by: tangchuan <tangchuan4@huawei.com>"
+carbondata,4a1b36ff5,True,False,[ISSUE-4338] Fix checkstyle issue in sdk module (#4339),Co-authored-by: QiangCai <davidcaiq@gmail.com>
+carbondata,57de4a38a,True,False,fix testcase error (#4337),Co-authored-by: QiangCai <davidcaiq@gmail.com>
+carbondata,1e327f262,False,False,line 117 (#4237),"#117, The longitude is six decimal places and the dimension is five digits. Why is it the same length after conversion?"
+carbondata,dd74408c2,False,False,Update pom.xml,
+carbondata,39dd8cec1,False,False,[ISSUE-4313] Add @Override for override method of processing module (#4314) (#4324),
+carbondata,f18846cc2,False,False,optimize code smell in streaming module (#4327),
+carbondata,448564aad,True,False,optimizeCodeSmellInSpark (#4328),
+carbondata,46188086c,False,False,optmize code smell in presto module (#4331),add override
+carbondata,ebe4101f6,False,False,fix,
+carbondata,38fdb16ed,False,False,Update maven.yml,
+carbondata,fd6603163,False,False,Update maven.yml,
+carbondata,0cae3d176,False,False,Update maven.yml,
+carbondata,0e0523e82,False,False,Update pom.xml,
+carbondata,13ac2ef84,False,False,Update maven.yml,
+carbondata,66cb3a330,False,False,Update maven.yml,
+carbondata,504a5ae7b,False,False,Update pom.xml,
+carbondata,84cfd208e,False,False,Update maven.yml,
+carbondata,30c1aa8e0,False,False,Create maven.yml,
+carbondata,bcb30a572,False,False,fix ci issues,
+carbondata,d49969903,False,False,Create github-actions-demo.yml,
+carbondata,af9c6c3ca,False,False,Update maven.yml,
+carbondata,446246184,False,False,Update maven.yml,
+carbondata,95a640742,False,False,Update maven.yml,
+carbondata,9f604fcf8,False,False,Update maven.yml,
+carbondata,beb426c38,False,False,[ISSUE-4329] optimize some code smells in presto module (#4330),"static method shouldn't be called by object, it should be call by class"
+carbondata,13a2c97bc,False,False,"optimize code smell in presto module, (#4332)",optimize equal
+carbondata,95b50e81e,False,False,Update maven.yml,
+carbondata,cd180c95f,False,False,Create maven.yml,
+carbondata,8264b3be5,False,False,[ISSUE-4313] Add @Override for override method of processing module (#4314),
+carbondata,6e031c04e,False,False,[ISSUE-4305] Optimize the constants and variable style (#4311),"CONSTANTS should be like: UPPER_NAME;
+variable should be lowerCamelCase"
+carbondata,208afe933,False,False,Add new example:Using CarbonData to visualization in notebook (#4318),"* Add new example:Using CarbonData to visualization in notebook
+
+* Update the example:Using CarbonData in notebook"
+carbondata,f31edd6b5,False,False,Build carbondata notebook docker image by manual and by dockerfile (#4319),
+carbondata,243958990,False,False,[ISSUE-4305] Optimize the usage of static method (#4309),"static method shouldn't be called by object, it should be call by class"
+carbondata,b9419832e,False,False,Support using Apache CarbonData in notebook (#4317),
+carbondata,44c2bca3a,False,False,[ISSUE-4313] Variable should use LowerCamelCase style (#4315),
+carbondata,01dd526f9,False,False,[ISSUE-4306] Fix the error of SDKS3SchemaReadExample (#4312),Fix the issue when read schema from S3
+carbondata,9d43c7802,False,False,[ISSUE-4305] Add @Override for override method (#4308),
+carbondata,f92ae076e,False,False,"[ISSUE-4305] Optimize the usage of equalsIgnoreCase, which can avoid NPE (#4310)",
+carbondata,3cc036771,False,False,[ISSUE-4305] Optimize the magic number,
+carbondata,c780221f6,False,False,[ISSUE-4299] Fixed compile issue with spark 2.3,
+carbondata,2f0241df6,False,False,[ISSUE-4298] Fixed mail list issue,
+carbondata,8b8345a6b,False,False,use github issues to replace jira issues,
+carbondata,8e9ffd554,False,False,remove wechat info,
+carbondata,b690cf209,False,False,remove wrong link for jenkin ci,
+carbondata,04b175620,True,False,[CARBONDATA-4338] Moving dropped partition data to trash,"Why is this PR needed?
+When drop partition operation is performed carbon data will
+modify only table status file and can not delete the actual
+partition folder which contains data and index files. As
+comply with hive behaviour carbon data also should delete
+the deleted partition folder in storage[hdfs/obs/etc..].
+Before deleting carbon data will keep copy in Trash folder.
+User can restore it by checking the partition name and time stamp.
+
+What changes were proposed in this PR?
+Moved the deleted partition folder files to trash folder
+
+Does this PR introduce any user interface change?
+No
+
+Is any new testcase added?
+Yes
+
+This closes #4276
+"
+carbondata,8691cb7ca,False,False,"[CARBONDATA-4342] Fix Desc Columns shows New Column added, even though ALter ADD column query failed","Why is this PR needed?
+1. When spark.carbon.hive.schema.store property is enabled, alter operations fails
+with Class Cast Exception.
+2. When Alter add/drop/rename column operation failed due to the issue mentioned above,
+the revert schema operation is not reverting back to the old schema
+
+What changes were proposed in this PR?
+1. Use org.apache.spark.sql.hive.CarbonSessionCatalogUtil#getClient to get HiveClient
+to avoid ClassCast Exception
+2. Revert the schema in the spark Catalog table also, in case of failure
+
+Does this PR introduce any user interface change?
+No
+
+Is any new testcase added?
+Yes
+
+This closes #4277
+"
+carbondata,b8511b627,False,False,[CARBONDATA-4345] update/delete operations failed when other format segemnt deleted from carbon table,"Why is this PR needed?
+Update/delete operations failed when other format segments deleted from carbon table
+Steps to reproduce:
+1. create carbon table and load the data
+2. create parquet/orc tables and load the data
+3. add parquet/orc format segments in carbon table by alter add segment command
+4. perform update/delete operations in carbon table and they will fail as table
+   contains mixed format segments. This is expected behaviour only.
+5. delete the other format segments which is added in step3
+6. try to perform update/delete operation in carbon data. They should not fail
+
+For update/delete operations we are checking if other format segments present
+in table path. If found then carbon data throwing exception by saying mixed
+format segments exists even though the other format segments deleted from table.
+
+What changes were proposed in this PR?
+When we are checking other format segment present in carbon table then it
+should check only for SUCCESS/PARTIAL_SUCCESS segments.
+
+Does this PR introduce any user interface change?
+No
+
+Is any new testcase added?
+Yes
+
+This closes #4285
+"
+carbondata,858afc7eb,False,False,"[CARBONDATA-4344] Create MV fails with ""LOCAL_DICTIONARY_INCLUDE/LOCAL _DICTIONARY_EXCLUDE column: does not exist in table. Please check the DDL"" error","Why is this PR needed?
+Create MV fails with ""LOCAL_DICTIONARY_INCLUDE/LOCAL _DICTIONARY_EXCLUDE column: does not exist in table.
+Please check the DDL"" error.
+Error occurs only in this scenario: Create Table --> Load --> Alter Add Columns --> Drop table --> Refresh Table --> Create MV
+and not in direct scenario like: Create Table --> Load --> Alter Add Columns --> Create MV
+
+What changes were proposed in this PR?
+1. After add column command, LOCAL_DICTIONARY_INCLUDE and LOCAL_DICTIONARY_EXCLUDE properties
+   are added to the table even if the columns are empty. So, when MV is created next as
+   LOCAL_DICTIONARY_EXCLUDE column is defined it tries to access its columns and fails.
+   --> Added empty check before adding properties to the table to resolve this.
+2. In a direct scenario after add column, the schema gets updated in catalog table but
+   the table properties are not updated. Made changes to update table properties to catalog table.
+
+Does this PR introduce any user interface change?
+No
+
+Is any new testcase added?
+Yes
+
+This closes #4282
+"
+carbondata,93b0af25e,True,False,[CARBONDATA-4339]Fix NullPointerException in load overwrite on partition table,"Why is this PR needed?
+After delete segment and clean files with force option true, the load overwrite
+operation throws nullpointer exception. This is because when clean files with
+force is done, except the 0th segment and last segment remaining marked for
+delete will be moved to tablestatus.history file irrespective of the status of
+the 0th and last segment. During overwrite load, the overwritten partition
+will be dropped. Since all the segments are physically deleted with clean
+files, and load model's load metadata details list contains 0th segment
+which is marked for delete also leading to failure.
+
+What changes were proposed in this PR?
+When the valid segments are collected, filter using the segment's status to avoid the failure.
+
+This closes #4280
+"
+carbondata,4b8846d1e,False,False,[CARBONDATA-4341] Drop Index Fails after TABLE RENAME,"Why is this PR needed?
+Drop Index Fails after TABLE RENAME
+
+What changes were proposed in this PR?
+After table rename, its si tables property - parentTableName is updated
+with latest name and index metadata gets updated. Dropping the table
+from the metadata cache so that it would be reloaded and gets updated
+property when fetched next time.
+
+Does this PR introduce any user interface change?
+No
+
+Is any new testcase added?
+Yes
+
+This closes #4279
+"
+carbondata,33408be14,True,False,[CARBONDATA-4335] Disable MV by default,"Why is this PR needed?
+Currently materialized view(mv) is enabled by default. In concurrent scenarios
+with default mv enabled each session is going through the list of databases
+even though mv not used. Due to this query time increased.
+
+What changes were proposed in this PR?
+Disable mv by default as users using mv rarely. If user required then enable
+and use it.
+
+Does this PR introduce any user interface change?
+No
+
+Is any new testcase added?
+Yes
+
+This closes #4264
+"
+carbondata,57e76eea5,True,False,[CARBONDATA-4336] Table Status Versioning,"Why is this PR needed?
+Currently, carbondata will store the records of a transaction (load/insert/IUD/Add/drop segment)
+in a metadata file named `tablestatus’ which will be present in the Metadata directory.
+If the tablestatus file is lost, then the metadata for the transactions cannot be recovered
+directly, as there is no previous version file available for tablestatus. Hence, if we support
+versioning for tablestatus files, then it will be easy to recover the current version tablestatus
+meta from previous version tablestatus files.
+
+Please refer Table Status Versioning & Recovery Tool for more info.
+
+What changes were proposed in this PR?
+-> On each transaction commit, committed the latest load metadata details to a new version file
+-> Updated the latest tablestatus version timestamp in the table properties [CarbonTable cache] and in the hive metastore
+-> Added a table status version tool which can recover the latest transaction details based on old version file
+
+Does this PR introduce any user interface change?
+Yes
+
+Is any new testcase added?
+Yes
+
+This closes #4261
+"
+carbondata,45acd67ed,True,False,[CARBONDATA-4330] Incremental Dataload of Average aggregate in MV,"Why is this PR needed?
+Currently, whenever MV is created with average aggregate, a full
+refresh is done meaning it reloads the whole MV for any newly
+added segments. This will slow down the loading. With incremental
+data load, only the segments that are newly added can be loaded to the MV.
+
+What changes were proposed in this PR?
+If avg is present, rewrite the query with the sum and count of the
+columns to create MV and use them to derive avg.
+Refer: https://docs.google.com/document/d/1kPEMCX50FLZcmyzm6kcIQtUH9KXWDIqh-Hco7NkTp80/edit
+
+Does this PR introduce any user interface change?
+No
+
+Is any new testcase added?
+Yes
+
+This closes #4257
+"
+carbondata,46b62cf6f,True,False,[CARBONDATA-4329] Fix multiple issues with External table,"Why is this PR needed?
+Issue 1:
+When we create external table on transactional table location,
+schema file will be present. While creating external table,
+which is also transactional, the schema file is overwritten
+
+Issue 2:
+If external table is created on a location, where the source table
+already exists, on drop external table, it is deleting the table data.
+Query on the source table fails
+
+What changes were proposed in this PR?
+Avoid writing schema file if table type is external and transactional
+Dont drop external table location data, if table_type is external
+
+This closes #4255
+"
+carbondata,d6ce94674,False,False,[CARBONDATA-4328] Load parquet table with options error message fix,"Why is this PR needed?
+If parquet table is created and load statement with options is
+triggerred, then its failing with NoSuchTableException:
+Table ${tableIdentifier.table} does not exist.
+
+What changes were proposed in this PR?
+As parquet table load is not handled, added a check to filter out
+non-carbon tables in the parser. So that, the spark parser can handle the statement.
+
+This closes #4253
+"
+carbondata,41831cefa,False,False,[CARBONDATA-4327] Update documentation related to partition,"Why is this PR needed?
+Drop partition with data is not supported and a few of the links are not working.
+
+What changes were proposed in this PR?
+Removed unsupported syntax , duplicate headings and updated the header with proper linkage.
+
+This closes #4254
+"
+carbondata,a838531f2,False,False,[CARBONDATA-4306] Fix Query Performance issue for Spark 3.1,"Why is this PR needed?
+Some non-partition filters, which cannot be handled by carbon, is not pushed down to spark.
+
+What changes were proposed in this PR?
+If partition filters is non empty, then the filter column is not partition column, then push the filter to spark
+
+This closes #4252
+"
+carbondata,e25d5b6fa,False,False,[maven-release-plugin] prepare for next development iteration,
+carbondata,9b7495111,False,False,[maven-release-plugin] prepare release apache-carbondata-2.3.0-rc2,
+carbondata,19343a7f8,True,False,[CARBONDATA-4326] MV not hitting with multiple sessions issue fix,"Why is this PR needed?
+MV created in beeline not hitting in sql/shell and vice versa if both
+beeline and sql/shell are running in parallel. Currently, If the view
+catalog for a particular session is already initialized then the schemas
+are not reloaded each time. So when mv is created in another session
+and queried from the currently open session, mv is not hit.
+
+What changes were proposed in this PR?
+1.Reload mv catalog every time to getSchemas from the path. Register the
+schema if not present in the catalog and deregister the schema if it's dropped.
+2. When create SI is triggered, no need to try rewriting the plan and
+check for mv schemas. So, returning plan if DeserializeToObject is present.
+
+Does this PR introduce any user interface change?
+No
+
+Is any new testcase added?
+No, tested in cluster
+
+This closes #4251
+"
+carbondata,c840b5f30,False,False,[CARBONDATA-4325] Update Data frame supported options in document and fix partition table creation with df spatial property,"Why is this PR needed?
+1. Only specific properties are supported using dataframe options. Need to update the documentation.
+2. Create partition table fails with Spatial index property for carbon table created with dataframe in spark-shell.
+
+What changes were proposed in this PR?
+1. Added data frame supported properties in the documentation.
+2. Using spark-shell, the table gets created with carbon session and catalogTable.properties
+is empty here. Getting the properties from catalogTable.storage.properties to access the properties set.
+
+Does this PR introduce any user interface change?
+No
+
+Is any new testcase added?
+No, tested in cluster.
+
+This closes #4250
+"
+carbondata,59f23c0df,False,False,[CARBONDATA-4322] Apply local sort task level property for insert,"Why is this PR needed?
+Currently, When carbon.partition.data.on.tasklevel is enabled with
+local sort, the number of tasks launched for load will be based on
+node locality. But for insert command, the local sort task level
+property is not applied which is causing the number of tasks
+launched based on the input files.
+
+What changes were proposed in this PR?
+Included changes to apply carbon.partition.data.on.tasklevel property
+for insert command as well. Used DataLoadCoalescedRDD to coalesce
+the partitions and a DataLoadCoalescedUnwrapRDDto unwrap partitions
+from DataLoadPartitionWrap and iterate.
+
+Does this PR introduce any user interface change?
+No
+
+Is any new testcase added?
+Yes
+
+This closes #4248
+"
+carbondata,05aff876d,True,False,[CARBONDATA-4320] Fix clean files removing wrong delta files,"Why is this PR needed?
+In the case where there are multiple delete delta files in a partition
+in a partition table, some delta files were being ignored and deleted,
+thus changing the value during the query
+
+What changes were proposed in this PR?
+Fixed the logic which checks which delta file to delete. Now checking
+the deltaStartTime and comparing it with deltaEndTime to check consider
+all the delta files during clean files.
+
+Does this PR introduce any user interface change?
+No
+
+Is any new testcase added?
+Yes, one test case has been added.
+
+This closes #4246
+"
+carbondata,308906e45,True,False,[CARBONDATA-4318]Improve load overwrite performance for partition tables,"Why is this PR needed?
+With the increase in the number of overwrite loads for the partition table,
+the time takes for each load keeps on increasing over time. This is because,
+
+1. whenever a load overwrite for partition table is fired, it basically means
+that we need to overwrite or drop the partitions if anything overlaps with
+current partitions getting loaded. Since carbondata stores the partition
+information in the segments file, to identify and drop partitions, it's
+reading all the previous segment files to identify and drop the overwriting
+partitions, which leads to a decrease in performance.
+
+2. After partition load is completed, a cleanSegments method is called which
+again reads segment file and table status file to identify MArked for delete
+segments to clean. But Since the force clean is false and timeout also is
+more than a day by default, it's not necessary to call this method.
+Clean files should handle this part.
+
+What changes were proposed in this PR?
+1. we already have the information about current partitions, so with that first
+identify if there are any partitions to overwrite, if yes then only we read segment
+files to call dropParitition, else we don't read the segment files unnecessarily.
+It also contains other refactoring to avoid reading table status file also.
+2. no need to call clean segments after every load. Clean files will take care
+to delete the expired ones.
+
+This closes #4242
+"
+carbondata,970f11d7d,True,False,[CARBONDATA-4308]: added docs for streamer tool configs,"Why is this PR needed?
+Documentation for the CDC streamer tool is missing
+
+What changes were proposed in this PR?
+Add th documentation for the cdc streamer tool contains the configs
+and all the image and example command to try out.
+
+Does this PR introduce any user interface change?
+No
+
+Is any new testcase added?
+No
+
+This closes #4243
+"
+carbondata,a072e7a9e,True,False,[CARBONDATA-4319] Fixed clean files not deleteting stale delete delta files after horizontal compaction,"Why is this PR needed?
+After horizontal compaction was performed on partition and non partition tables, the clean files
+operation was not deleting the stale delete delta files. the code was removed as the part of clean
+files refactoring done previously.
+
+What changes were proposed in this PR?
+Clean files with force option now handles removal of these stale delta files as well as the stale
+tableupdatestatus file for both partition and non partition table.
+
+This closes #4245
+"
+carbondata,0f1d2a45e,False,False,[CARBONDATA-4317] Fix TPCDS performance issues,"Why is this PR needed?
+The following issues has degraded the TPCDS query performance
+1. If dynamic filters is not present in partitionFilters Set, then that filter is skipped, to pushdown to spark.
+2. In some cases, some nodes like Exchange / Shuffle is not reused, because the CarbonDataSourceSCan plan is not mached
+3. While accessing the metadata on the canonicalized plan throws NPE
+
+What changes were proposed in this PR?
+1. Check if dynamic filters is present in PartitionFilters set. If not, pushdown the filter
+2. Match the plans, by converting them to canonicalized and by normalising the expressions
+3. Move variables used in metadata(), to avoid NPE while comparing plans
+
+This closes #4241
+"
+carbondata,d629dc0b8,True,False,[CARBONDATA-4316]Fix horizontal compaction failure for partition tables,"Why is this PR needed?
+Horizontal compaction fails for partition table leading to many delete
+delta files for a single block, leading to slower query performance.
+This is happening because during horizontal compaction the delta file
+path prepared for the partition table is wrong which fails to identify
+the path and fails the operation.
+
+What changes were proposed in this PR?
+If it is a partition table, read the segment file and identity the
+partition where the block is present to prepare a proper partition path.
+
+This closes #4240
+"
+carbondata,0ced3c864,False,False,[maven-release-plugin] Reverted the pom changes to 2.2.0-SNAPSHOT,
+carbondata,c0211fcff,False,False,[maven-release-plugin] prepare for next development iteration,
+carbondata,053d080cf,False,False,[maven-release-plugin] prepare release apache-carbondata-2.3.0-rc1,
+carbondata,01f8e1afb,False,False,[maven-release-plugin] Reverted the pom changes to 2.2.0-SNAPSHOT,
+carbondata,861fc679b,False,False,[maven-release-plugin] prepare for next development iteration,
+carbondata,fc3914f36,False,False,[maven-release-plugin] prepare release apache-carbondata-2.3.0-rc1,
+carbondata,a1b6d99c2,False,False,Update docs/addsegment-guide.md,"ths!
+
+Co-authored-by: Indhumathi27 <34215196+Indhumathi27@users.noreply.github.com>"

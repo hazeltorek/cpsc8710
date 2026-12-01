@@ -1,0 +1,68 @@
+https://github.com/apache/airavata
+- Co-authored-by: Claude Opus 4.6
+https://github.com/apache/ambari
+- Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+https://github.com/apache/arrow
+- guidelines: https://arrow.apache.org/docs/dev/developers/overview.html#ai-generated-code
+
+
+possible new linne in between header and this section   
+**PR code and description written by:**
+- [x] Human
+- [x] AI
+
+https://github.com/apache/dispatch
+- archived... let's drop this one
+https://github.com/apache/beam
+- Generated-by: Claude Code (Opus 5.5)
+- Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+https://github.com/apache/carbondata
+- Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
+https://github.com/apache/ignite
+- Codex co-authored-by: Dmitriy Pavlov <dpavlov@apache.org>
+  ??? this showed up like two times in two pages
+- did not find anything else on the first several pages
+https://github.com/apache/cloudstack
+- Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+https://github.com/apache/couchdb
+- didn't see anything
+https://github.com/apache/impala
+- Assisted-by: Claude Opus 4.8 (Claude Code)
+- Assisted-by: gpt-6.1-sol (Codex)
+- Assisted-by: Claude Opus 5.5 (Claude Code)
+- Assisted-by: Claude Sonnet 5 (Copilot)
+https://github.com/apache/kylin
+- Co-authored-by: Claude Opus 5 (1M context) <noreply@anthropic.com>
+- Co-authored-by: Claude Fable 5 <noreply@anthropic.com>
+https://github.com/apache/reef
+- archived in 2022 no data
+https://github.com/apache/subversion
+- doing smth weird with svn <-> git mirroring that i dont fw
+https://github.com/apache/thrift
+- Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+- Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+- Generated-By: amp/0.0.1795809628-g8ae72c (model: anthropic/claude-opus-5-5; operator: kpumuk@apache.org)
+- Generated-by: OpenAI Codex (GPT-6)
+https://github.com/apache/kafka
+- Generated-by: Claude
+- Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+- Co-authored-by: Codex <noreply@openai.com>
+- Generated-by: OpenAI Codex (gpt-6.1-sol)
+https://github.com/apache/ranger
+- Co-authored-by: Cursor <cursoragent@cursor.com>
+https://github.com/apache/spark
+- Generated-by: Codex (GPT-6)   
+- Generated-by: Claude Code (Claude Opus 5.5)
+- 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+- Generated-by: Isaac
+https://github.com/apache/zeppelin
+- labels as "🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+
+go, typescript, shell, js
+java, python
+cpp, ruby, R, Matlab
+dart  
+scala
+c#
+erlang, C, elixir
+php
