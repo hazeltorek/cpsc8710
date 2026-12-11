@@ -6,6 +6,8 @@ names = []
 commits = []
 mplcs = []
 
+ai_single = []
+
 for f in Path("data/").glob("*.csv"):
     if not f.is_file(): continue
     df = pd.read_csv(f"./data/{f.name}")
@@ -13,10 +15,12 @@ for f in Path("data/").glob("*.csv"):
     names.append(f.name.split(".")[0])
     commits.append(len(df))
     mplcs.append(df["mplc"].sum())
+    ai_single.append(len(df[(~df["mplc"]) & df["ai"]]))
 
 print(names)
 print(commits)
 print([int(m) for m in mplcs])
+print(sum([int(n) for n in ai_single]))
 
 # double bar graph of cyclomatic complexities on each project
 fig, ax = plt.subplots(layout='constrained')

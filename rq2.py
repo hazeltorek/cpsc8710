@@ -76,7 +76,7 @@ for repo_url in repo_urls:
         continue
 
 # save to csv so it doesn't need to rerun
-# anova_data.to_csv("rq3.csv", index = False)
+# anova_data.to_csv("rq2.csv", index = False)
 
 # print out data for each repo
 for repo in repo_names:
